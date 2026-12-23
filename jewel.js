@@ -80,7 +80,7 @@ function enhance(){const box=$('#dir').closest('.g');if(box.dataset.j)return;box
  const place=(id,n)=>{const e=row(id);if(e)e.style.order=n},hide=e=>{if(e)e.style.display='none'};
  const block=(id,title,n)=>{const d=document.createElement('div');d.style.cssText='grid-column:1/-1;order:'+n;const h=document.createElement('b');h.textContent=title;const c=document.createElement('div');c.id=id;d.append(h,c);box.append(d)};
  [...box.children].forEach(e=>e.style.order=50);
- place('dir',1);place('dt',2);block('jm',T3('1. ಲೋಹ ಆಯ್ಕೆ','1. Select metal','1. धातु चुनें'),3);block('ji',T3('2. ಆಭರಣ ಆಯ್ಕೆ','2. Select item','2. आभूषण चुनें'),4);
+ place('dir',1);place('dt',1);place('wk',2);place('pt',2);block('jm',T3('1. ಲೋಹ ಆಯ್ಕೆ','1. Select metal','1. धातु चुनें'),3);block('ji',T3('2. ಆಭರಣ ಆಯ್ಕೆ','2. Select item','2. आभूषण चुनें'),4);
  place('it',5);place('q',6);place('pr',7);place('mk',8);place('mkt',9);place('am',10);
  ['br','un','mt','jsel'].forEach(id=>hide(row(id)));hide(document.getElementById('pki'));
  [...box.children].forEach(e=>{if(e.querySelector(':scope>small.mu'))hide(e)});
