@@ -1234,7 +1234,7 @@ document.addEventListener('click',()=>{if(GC&&localStorage.gc&&!tokOk()&&navigat
 
 /* ================= lock & render ================= */
 const recN=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-function wipeAll(){let keep={gcid:localStorage.gcid,lang:localStorage.lang},go2=()=>{localStorage.clear();sessionStorage.clear();for(let k in keep)if(keep[k])localStorage[k]=keep[k];location.reload()};
+function wipeAll(){let keep={gcid:localStorage.gcid,lang:localStorage.lang,[SBM_DEVICE_KEY]:localStorage[SBM_DEVICE_KEY]},go2=()=>{localStorage.clear();sessionStorage.clear();for(let k in keep)if(keep[k])localStorage[k]=keep[k];location.reload()};
  try{DB.close()}catch(e){}let q=indexedDB.deleteDatabase('sbmdas');q.onsuccess=q.onerror=q.onblocked=go2}
 function forgot(lk){let d=document.createElement('div');d.className='mod';
  d.innerHTML=`<div class=bx><h3>🔑 ${t('forgot')}</h3><label>${t('recEnter')}<input data-k=c placeholder="XXXX-XXXX" autocapitalize=characters autocomplete=off style="text-transform:uppercase;letter-spacing:3px;font-size:18px;text-align:center"></label><button data-k=ok style="width:100%">${t('recReset')}</button>

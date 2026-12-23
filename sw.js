@@ -1,5 +1,5 @@
 // SBM Jewellery service worker — works offline, always tries the newest version first
-const C='sbm-jewellery-v32';
+const C='sbm-jewellery-v33';
 const FILES=['./','index.html','config.js','jewel.js','items.js','staff.html','manifest.json','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
