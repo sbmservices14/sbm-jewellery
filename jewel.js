@@ -29,12 +29,16 @@ const pullStaff=()=>{if(navigator.onLine&&DB&&staffList().length)sbmCloudPull()}
 setInterval(pullStaff,300000);addEventListener('online',pullStaff);
 
 // item and metal lists (3 languages + the shop's own additions)
-const custom=k=>D.filter(x=>x.type=='jitem'&&!x.del&&x.k==k).map(x=>x.name);
-function fillLists(mt){const s=document.getElementById('jsel'),m=document.getElementById('mt');if(!s)return;const i={kn:0,en:1,hi:2}[sbmL()]??0;
- s.replaceChildren(new Option('— ಆಯ್ಕೆ ಮಾಡಿ —',''),...JITEMS.map(a=>new Option(a.join(' / '),a[i])),...custom('it').map(n=>new Option(n,n)),new Option('➕ ಹೊಸ ಐಟಂ ಸೇರಿಸಿ','+it'),new Option('➕ ಹೊಸ ಲೋಹ/ಕಲ್ಲು ವಿಧ','+mt'));
- const v=mt||m.value;m.replaceChildren(...[...new Set([...JMETALS,...custom('mt'),...(v?[v]:[])])].map(n=>new Option(n,n)));if(v)m.value=v}
-function pickItem(s){let v=s.value;if(v[0]=='+'){const k=v.slice(1),n=(prompt('ಹೊಸ ಹೆಸರು')||'').trim().slice(0,60);s.value='';if(!n||isRO())return;put({id:'ji_'+uid(),type:'jitem',k,name:n,shop:''});fillLists(k=='mt'?n:'');if(k=='mt')return;v=n}
- if(v){$('#it').value=v;onIt()}}
+// Every item/metal (built-in or added) can be renamed or deleted; changes are saved as 'jitem' records
+const jid=(k,key)=>'ji_b_'+k+'_'+encodeURIComponent(key);
+function jlist(k){const i={kn:0,en:1,hi:2}[sbmL()]??0;
+ const base=(k=='mt'?JMETALS.map(m=>({key:m,value:m,label:JL(m)})):JITEMS.map(a=>({key:a[1],value:a[i],label:a[i]}))).map(o=>{
+  const x=byId(jid(k,o.key));if(!x)return o;if(x.del)return null;
+  if(k=='mt'&&JCT.includes(o.key)&&!JCT.includes(x.name))JCT.push(x.name);return{key:o.key,value:x.name,label:x.name}}).filter(Boolean);
+ const own=D.filter(x=>x.type=='jitem'&&!x.del&&!x.base&&x.k==k).map(x=>({id:x.id,value:x.name,label:x.name}));
+ return k=='mt'?[...base,...own]:[...own,...base]}
+function fillLists(mt){const s=document.getElementById('jsel'),m=document.getElementById('mt');if(!s)return;s.replaceChildren(new Option('',''));
+ const v=mt||m.value,l=jlist('mt').map(o=>o.value);m.replaceChildren(...[...new Set([...l,...(v?[v]:[])])].map(n=>new Option(n,n)));if(v)m.value=v}
 new MutationObserver(()=>{const s=document.getElementById('jsel');if(s&&!s.length)fillLists()}).observe(document.body,{childList:true,subtree:true});fillLists();
 
 const staffUrl=()=>new URL('staff.html',location.href).href;
@@ -46,16 +50,31 @@ function T3(k,e,h){return[k,e,h][{kn:0,en:1,hi:2}[sbmL()]??0]}
 const jOpen={};let jAll=false;
 function label(id,text){const l=$('#'+id).closest('label');if(l&&l.firstChild.nodeType==3)l.firstChild.textContent=text}
 function chip(text,on,fn){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;
- b.style.cssText='margin:3px;padding:9px 14px;border-radius:22px;border:1.5px solid #d4af37;font-size:15px;background:'+(on?'#0b3d2e':'transparent')+';color:'+(on?'#f4d675':'inherit');return b}
-function addName(k){const n=(prompt(T3('ಹೊಸ ಹೆಸರು','New name','नया नाम'))||'').trim().slice(0,60);if(!n||isRO())return;
- put({id:'ji_'+uid(),type:'jitem',k,name:n,shop:''});(k=='mt'?setMetal:setItem)(n)}
+ b.style.cssText='display:inline-block;width:auto;min-height:0;margin:2px;padding:4px 9px;font-size:12.5px;font-weight:500;line-height:1.35;border-radius:14px;border:1px solid #d4af37;background:'+(on?'#0b3d2e':'transparent')+';color:'+(on?'#f4d675':'inherit');return b}
+let jEdit=false;
+const askName=old=>(prompt(T3('ಹೆಸರು','Name','नाम'),old||'')||'').trim().slice(0,60);
+const taken=(k,n)=>jlist(k).some(o=>o.value.toLowerCase()==n.toLowerCase());
+function refresh(mt){const m=$('#mt');if(mt!==undefined)m.replaceChildren();fillLists(mt||undefined);drawChips();calc()}
+function addName(k){if(isRO())return;const n=askName();if(!n)return;if(taken(k,n))return toast(T3('ಈ ಹೆಸರು ಇದೆ','Already exists','पहले से है'));
+ put({id:'ji_'+uid(),type:'jitem',k,name:n,shop:'',u:Date.now()});k=='mt'?setMetal(n):setItem(n)}
+function saveRec(k,o,change){const x=o.id?byId(o.id):byId(jid(k,o.key))||{id:jid(k,o.key),type:'jitem',k,base:o.key,name:o.value,shop:''};
+ Object.assign(x,change,{u:Date.now()});put(x)}
+function editName(k,o){if(isRO())return;const n=askName(o.value);if(!n||n==o.value)return;if(taken(k,n))return toast(T3('ಈ ಹೆಸರು ಇದೆ','Already exists','पहले से है'));
+ const sel=$(k=='mt'?'#mt':'#it').value==o.value;if(k=='mt'&&JCT.includes(o.value))JCT.push(n);saveRec(k,o,{name:n,del:0});
+ if(k=='it'&&sel)$('#it').value=n;refresh(k=='mt'&&sel?n:undefined)}
+function delName(k,o){if(isRO())return;if(k=='mt'&&jlist('mt').length<2)return;if(!confirm(o.label+' — '+T3('ಅಳಿಸಬೇಕೆ?','Delete?','हटाएँ?')))return;
+ const sel=$(k=='mt'?'#mt':'#it').value==o.value;saveRec(k,o,{del:1});if(k=='it'&&sel)$('#it').value='';refresh(k=='mt'&&sel?'':undefined)}
+function restoreAll(){D.filter(x=>x.type=='jitem'&&x.base&&x.del).forEach(x=>{x.del=0;x.u=Date.now();put(x)});refresh()}
 function setMetal(v){fillLists(v);drawChips();calc()}
 function setItem(v){$('#it').value=v;onIt();drawChips()}
-function drawChips(){const mb=document.getElementById('jm'),ib=document.getElementById('ji');if(!mb)return;const mt=$('#mt').value,it=$('#it').value;
- mb.replaceChildren(...[...JMETALS,...custom('mt')].map(m=>chip(JL(m),m==mt,()=>setMetal(m))),chip('➕',false,()=>addName('mt')));
- const i={kn:0,en:1,hi:2}[sbmL()]??0,all=[...custom('it').map(n=>[n,n]),...JITEMS.map(a=>[a[i],a[i]])];
- ib.replaceChildren(...(jAll?all:all.slice(0,10)).map(([n,v])=>chip(n,v==it,()=>setItem(v))),
-  chip(jAll?'▲':T3('ಇನ್ನಷ್ಟು ▼','More ▼','और ▼'),false,()=>{jAll=!jAll;drawChips()}),chip('➕',false,()=>addName('it')))}
+function drawChips(){const mb=document.getElementById('jm'),ib=document.getElementById('ji');if(!mb)return;
+ const draw=(box,k,list,cur,pick)=>box.replaceChildren(...list.map(o=>{if(!jEdit)return chip(o.label,o.value==cur,()=>pick(o.value));
+  const g=document.createElement('span');g.style.cssText='display:inline-flex;align-items:center';g.append(chip('✎ '+o.label,false,()=>editName(k,o)),chip('✕',false,()=>delName(k,o)));return g}),chip('➕',false,()=>addName(k)));
+ draw(mb,'mt',jlist('mt'),$('#mt').value,setMetal);
+ const all=jlist('it');draw(ib,'it',jAll||jEdit?all:all.slice(0,10),$('#it').value,setItem);
+ if(!jEdit)ib.append(chip(jAll?'▲':T3('ಇನ್ನಷ್ಟು ▼','More ▼','और ▼'),false,()=>{jAll=!jAll;drawChips()}));
+ ib.append(chip(jEdit?T3('✔ ಮುಗಿಯಿತು','✔ Done','✔ हो गया'):T3('✎ ತಿದ್ದು / ಅಳಿಸಿ','✎ Edit / delete','✎ बदलें / हटाएँ'),jEdit,()=>{jEdit=!jEdit;drawChips()}));
+ if(jEdit)ib.append(chip(T3('↺ ಅಳಿಸಿದ್ದನ್ನು ಮರಳಿ ತನ್ನಿ','↺ Restore deleted','↺ हटाए वापस लाएँ'),false,restoreAll))}
 function enhance(){const box=$('#dir').closest('.g');if(box.dataset.j)return;box.dataset.j=1;fillLists();
  const row=id=>{let e=document.getElementById(id);while(e&&e.parentElement!==box)e=e.parentElement;return e};
  const place=(id,n)=>{const e=row(id);if(e)e.style.order=n},hide=e=>{if(e)e.style.display='none'};
