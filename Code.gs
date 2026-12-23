@@ -342,19 +342,19 @@ function staff_(a,p){
   if(Number(c.get(fk)||0)>=5)throw new Error('ಹೆಚ್ಚು ತಪ್ಪು ಪ್ರಯತ್ನ. 15 ನಿಮಿಷ ಬಿಟ್ಟು ಪ್ರಯತ್ನಿಸಿ');
   const lk=LockService.getScriptLock();lk.waitLock(20000);
   try{
-    const x=rows_().find(r=>r.shopId===id);
+    const x=(rows_().find(r=>String(r.data.shopId)===id)||{}).data;
     if(!x||x.status!=='ACTIVE'||(x.expiry&&new Date()>expEnd_(x.expiry)))throw new Error('ಅಂಗಡಿ ಲೈಸೆನ್ಸ್ ಸಕ್ರಿಯವಿಲ್ಲ');
     const file=shopFile_(id,x.shopName,false);if(!file)throw new Error('ಮಾಲೀಕರು ಮೊದಲು ಆನ್‌ಲೈನ್ ಸಿಂಕ್ ಮಾಡಬೇಕು');
     const j=JSON.parse(file.getBlob().getDataAsString()),D=j.data||[];
     if(!D.some(s=>s.type==='staff'&&!s.del&&String(s.name).toLowerCase()===name&&s.h===p.h)){c.put(fk,String(Number(c.get(fk)||0)+1),900);throw new Error('ಹೆಸರು ಅಥವಾ PIN ತಪ್ಪು')}
-    if(a==='staffLogin')return {ok:true,shopName:x.shopName,shops:D.filter(s=>s.type==='shop'&&!s.del).map(s=>({id:s.id,name:s.name}))};
+    if(a==='staffLogin')return {ok:true,shopName:x.shopName,shops:D.filter(s=>s.type==='shop'&&!s.del).map(s=>({id:s.id,name:s.name})),items:D.filter(s=>s.type==='jitem'&&!s.del).map(s=>({k:s.k,name:s.name}))};
     const have={};D.forEach(d=>have[d.id]=1);const saved=[];
     (Array.isArray(p.data)?p.data.slice(0,200):[]).forEach(e=>{
       if(!e||!/^s_[\w-]+$/.test(e.id))return;
       saved.push(e.id);if(have[e.id])return;
       const o={id:e.id,type:'txn',dir:'S',party:'',by:name,u:Date.now(),disc:0,idisc:0};
-      ['shop','date','wn','wp','item','brand','unit','mode','mt','pu','mkt'].forEach(k=>o[k]=String(e[k]||'').slice(0,80));
-      ['qty','price','amt','paid','mk','mkv','gstp','gstv','at'].forEach(k=>o[k]=Math.max(0,Number(e[k])||0));
+      ['shop','date','wn','wp','item','brand','unit','mode','mt','pu','mkt','stn'].forEach(k=>o[k]=String(e[k]||'').slice(0,80));
+      ['qty','price','amt','paid','mk','mkv','gstp','gstv','stw','str','stv','at'].forEach(k=>o[k]=Math.max(0,Number(e[k])||0));
       D.push(o);have[o.id]=1;
     });
     j.data=D;j.updated=new Date().toISOString();file.setContent(JSON.stringify(j));
