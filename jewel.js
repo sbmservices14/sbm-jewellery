@@ -20,7 +20,8 @@ async function resetPin(id){const x=byId(id);if(!navigator.onLine)return toast('
  x.h=await staffHash(lic().shopId,x.name,p);x.u=Date.now();put(x);await sbmCloudSave();toast('ಹೊಸ PIN ಸೇವ್ ಆಗಿದೆ');r()}
 function delStaff(id){const x=byId(id);x.del=1;put(x);sbmCloudSave();r()}
 const _dash=V.dash;
-V.dash=V.more=function(){return _dash()+(isRO()?'':`<div class=card><h4>👥 ಸ್ಟಾಫ್ ಲಾಗಿನ್</h4><p class=mu>Shop ID: <b>${esc(lic().shopId||'')}</b> · ಸ್ಟಾಫ್ ಪುಟ: <a href="staff.html">staff.html</a></p>
+V.dash=V.more=function(){return _dash()+(isRO()?'':`<div class=card><h4>👥 ಸ್ಟಾಫ್ ಲಾಗಿನ್</h4><div class=li><span style="word-break:break-all"><small class=mu>Shop ID</small><br><b>${esc(lic().shopId||'')}</b></span><button class=s onclick="copyText(lic().shopId)">📋</button></div>
+ <div class=li><span style="word-break:break-all"><small class=mu>${T3('ಸ್ಟಾಫ್ ಲಾಗಿನ್ ಲಿಂಕ್','Staff login link','स्टाफ़ लॉगिन लिंक')}</small><br>${esc(staffUrl())}</span><button class=s onclick="copyText(staffUrl())">📋</button></div>
  <div class=g><label>ಹೆಸರು<input id=sn></label><label>PIN<input id=sp type=password inputmode=numeric maxlength=8></label></div><button onclick="addStaff()">➕ ಸ್ಟಾಫ್ ಸೇರಿಸಿ</button>
  ${staffList().map(s=>`<div class=li><span>${esc(s.name)}</span><button class="s" onclick="resetPin('${s.id}')">🔑 PIN ಬದಲಿಸಿ</button><button class="s r" onclick="delStaff('${s.id}')">✕</button></div>`).join('')}</div>`)};
 // bring staff entries into the owner's app while online
@@ -36,12 +37,44 @@ function pickItem(s){let v=s.value;if(v[0]=='+'){const k=v.slice(1),n=(prompt('�
  if(v){$('#it').value=v;onIt()}}
 new MutationObserver(()=>{const s=document.getElementById('jsel');if(s&&!s.length)fillLists()}).observe(document.body,{childList:true,subtree:true});fillLists();
 
-// attractive Shop ID / staff link card at the top of home
 const staffUrl=()=>new URL('staff.html',location.href).href;
-function copyText(t){navigator.clipboard.writeText(t).then(()=>toast('ಕಾಪಿ ಆಯಿತು'))}
-const _home=V.dash;
-V.dash=V.more=function(){return (isRO()?'':`<div style="background:linear-gradient(135deg,#06281e,#12634a);color:#fff;border:2px solid #d4af37;border-radius:16px;padding:16px;margin-bottom:12px">
- <div style="font-size:20px;font-weight:700;color:#f4d675">💎 ${esc(lic().shopName||'SBM Jewellery')}</div><div>${esc(lic().address||'')}</div>
- <div style="margin-top:10px;color:#f4d675">SHOP ID</div><div style="font-family:monospace;word-break:break-all">${esc(lic().shopId||'')}</div><button onclick="copyText(lic().shopId)">📋 ID ಕಾಪಿ</button>
- <div style="margin-top:10px;color:#f4d675">ಸ್ಟಾಫ್ ಲಾಗಿನ್ ವಿಳಾಸ</div><div style="word-break:break-all">${esc(staffUrl())}</div><button onclick="copyText(staffUrl())">📋 ಲಿಂಕ್ ಕಾಪಿ</button>
- <button onclick="window.open('https://wa.me/?text='+encodeURIComponent('SBM Jewellery ಸ್ಟಾಫ್ ಲಾಗಿನ್: '+staffUrl()+' Shop ID: '+lic().shopId))">🟢 WhatsApp</button></div>`)+_home()};
+function copyText(t){navigator.clipboard.writeText(t).then(()=>toast(T3('ಕಾಪಿ ಆಯಿತು','Copied','कॉपी हो गया')))}
+
+/* Simple buy/sell screen: metal -> item -> weight -> rate; extras behind + buttons */
+smCard=()=>'';
+function T3(k,e,h){return[k,e,h][{kn:0,en:1,hi:2}[sbmL()]??0]}
+const jOpen={};let jAll=false;
+function label(id,text){const l=$('#'+id).closest('label');if(l&&l.firstChild.nodeType==3)l.firstChild.textContent=text}
+function chip(text,on,fn){const b=document.createElement('button');b.type='button';b.textContent=text;b.onclick=fn;
+ b.style.cssText='margin:3px;padding:9px 14px;border-radius:22px;border:1.5px solid #d4af37;font-size:15px;background:'+(on?'#0b3d2e':'transparent')+';color:'+(on?'#f4d675':'inherit');return b}
+function addName(k){const n=(prompt(T3('ಹೊಸ ಹೆಸರು','New name','नया नाम'))||'').trim().slice(0,60);if(!n||isRO())return;
+ put({id:'ji_'+uid(),type:'jitem',k,name:n,shop:''});(k=='mt'?setMetal:setItem)(n)}
+function setMetal(v){fillLists(v);drawChips();calc()}
+function setItem(v){$('#it').value=v;onIt();drawChips()}
+function drawChips(){const mb=document.getElementById('jm'),ib=document.getElementById('ji');if(!mb)return;const mt=$('#mt').value,it=$('#it').value;
+ mb.replaceChildren(...[...JMETALS,...custom('mt')].map(m=>chip(JL(m),m==mt,()=>setMetal(m))),chip('➕',false,()=>addName('mt')));
+ const i={kn:0,en:1,hi:2}[sbmL()]??0,all=[...custom('it').map(n=>[n,n]),...JITEMS.map(a=>[a[i],a[i]])];
+ ib.replaceChildren(...(jAll?all:all.slice(0,10)).map(([n,v])=>chip(n,v==it,()=>setItem(v))),
+  chip(jAll?'▲':T3('ಇನ್ನಷ್ಟು ▼','More ▼','और ▼'),false,()=>{jAll=!jAll;drawChips()}),chip('➕',false,()=>addName('it')))}
+function enhance(){const box=$('#dir').closest('.g');if(box.dataset.j)return;box.dataset.j=1;fillLists();
+ const row=id=>{let e=document.getElementById(id);while(e&&e.parentElement!==box)e=e.parentElement;return e};
+ const place=(id,n)=>{const e=row(id);if(e)e.style.order=n},hide=e=>{if(e)e.style.display='none'};
+ const block=(id,title,n)=>{const d=document.createElement('div');d.style.cssText='grid-column:1/-1;order:'+n;const h=document.createElement('b');h.textContent=title;const c=document.createElement('div');c.id=id;d.append(h,c);box.append(d)};
+ [...box.children].forEach(e=>e.style.order=50);
+ place('dir',1);place('dt',2);block('jm',T3('1. ಲೋಹ ಆಯ್ಕೆ','1. Select metal','1. धातु चुनें'),3);block('ji',T3('2. ಆಭರಣ ಆಯ್ಕೆ','2. Select item','2. आभूषण चुनें'),4);
+ place('it',5);place('q',6);place('pr',7);place('mk',8);place('mkt',9);place('am',10);
+ ['br','un','mt','jsel'].forEach(id=>hide(row(id)));hide(document.getElementById('pki'));
+ [...box.children].forEach(e=>{if(e.querySelector(':scope>small.mu'))hide(e)});
+ label('it',T3('ಆಭರಣದ ಹೆಸರು','Item name','आभूषण का नाम'));label('q',JCT.includes($('#mt').value)?T3('ಕ್ಯಾರಟ್','Carat','कैरेट'):T3('ತೂಕ (ಗ್ರಾಂ)','Weight (g)','वज़न (ग्राम)'));
+ label('pr',T3('ದರ ₹','Rate ₹','भाव ₹'));label('mk',T3('ಮೇಕಿಂಗ್ ಚಾರ್ಜ್','Making charge','मेकिंग चार्ज'));label('mkt',T3('% ಅಥವಾ ₹','% or ₹','% या ₹'));
+ label('pu',T3('ಶುದ್ಧತೆ','Purity','शुद्धता'));label('stn',T3('ಕಲ್ಲು / ವಜ್ರ','Stone / diamond','पत्थर / हीरा'));label('stw',T3('ಕ್ಯಾರಟ್','Carat','कैरेट'));label('str',T3('ಕಲ್ಲಿನ ದರ ₹','Stone rate ₹','पत्थर भाव ₹'));label('gp','GST %');
+ const bar=document.createElement('div');bar.style.cssText='grid-column:1/-1;order:11';box.append(bar);
+ const dsv=document.getElementById('dsv'),bill=dsv&&dsv.closest('.g');
+ [['pu',T3('ಶುದ್ಧತೆ','Purity','शुद्धता'),['pu']],['st',T3('ಕಲ್ಲು / ವಜ್ರ','Stone','पत्थर'),['stn','stw','str']],['gst','GST',['gp']],['dis',T3('ರಿಯಾಯಿತಿ','Discount','छूट'),['idv','idt','dsv']]].forEach(([k,name,ids])=>{
+  const els=ids.map(id=>id=='dsv'?bill:row(id)).filter(Boolean);ids.forEach((id,n)=>place(id,12+n));
+  let open=jOpen[k]||ids.some(id=>id!='idt'&&+(document.getElementById(id)||{}).value>0||(id=='pu'&&$('#pu').value));
+  const b=chip('',false,()=>{open=jOpen[k]=!open;show()});
+  const show=()=>{els.forEach(e=>e.style.display=open?'':'none');b.textContent=(open?'− ':'+ ')+name};show();bar.append(b)});
+ drawChips()}
+new MutationObserver(()=>{if(document.getElementById('jsel'))enhance()}).observe(document.body,{childList:true,subtree:true});
+const _fill2=fillE;fillE=function(){_fill2();const d=$('#dir').closest('.g');['idv','gp','stw','pu'].forEach(id=>{const e=$('#'+id);if(e.value){let p=e;while(p.parentElement!==d)p=p.parentElement;p.style.display=''}});drawChips()};
