@@ -35,6 +35,8 @@ function route_(a,p,body){
   if(a==='adminLogin')return adminLogin_(p);
   if(a==='adminGoogle')return adminGoogle_(p);
   if(a==='adminLogout')return adminLogout_(p);
+  if(a==='adminSaveShop')return adminSaveShop_(p);
+  if(a==='metalRates')return metalRates_(p);
   if(a==='adminList')return adminList_(p);
   if(a==='adminCreateKey')return adminCreateKey_(p);
   if(a==='adminUpdate')return adminUpdate_(p);
@@ -58,7 +60,7 @@ function setup(){book_();sheet_();settingsSheet_();paymentSheet_();DriveApp.getR
 if(!googleClientId_())Logger.log('WARNING: GOOGLE_CLIENT_ID is not set in Script Properties — customer Google login will not work until you add it.');
 Logger.log('SETUP OK — sheet: '+book_().getUrl())}
 function sheet_(){let b=book_(),s=b.getSheetByName(CFG.SHEET);if(!s){s=b.insertSheet(CFG.SHEET);s.appendRow(['Shop ID','Shop Name','Owner Login','Phone','License Key','Plan','Status','Start Date','Expiry Date','Device Limit','Device IDs','Last Seen','Notes','Address'])}if(s.getLastColumn()<16)s.getRange(1,14,1,3).setValues([['Address','GSTIN','Owner Name']]);return s}
-function rowObj_(r){return {shopId:r[0],shopName:r[1],owner:r[2],phone:r[3],key:r[4],plan:r[5],status:r[6],start:ymd_(r[7]),expiry:ymd_(r[8]),limit:Number(r[9]||1),devices:r[10]?String(r[10]).split(',').filter(Boolean):[],lastSeen:r[11],notes:r[12],address:r[13],gst:r[14],person:r[15]}}
+function rowObj_(r){return {shopId:r[0],shopName:r[1],owner:r[2],phone:r[3],key:r[4],plan:r[5],status:r[6],start:ymd_(r[7]),expiry:ymd_(r[8]),limit:Number(r[9]||1),devices:r[10]?String(r[10]).split(',').filter(Boolean):[],lastSeen:r[11],notes:r[12],address:r[13],gst:r[14],person:r[15],edition:edition_(r)}}
 function rows_(){let s=sheet_(),v=s.getDataRange().getValues();return v.slice(1).map((r,i)=>({row:i+2,data:rowObj_(r)}))}
 function register_(p){let name=String(p.shopName||'').trim(),owner=String(p.owner||'').trim().toLowerCase(),phone=String(p.phone||'').replace(/\D/g,'').slice(-10),address=String(p.address||'').trim().slice(0,200);if(!name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(owner)||phone.length!==10||address.length<5)throw new Error('Shop name, email, 10-digit mobile and address are mandatory');let lock=LockService.getScriptLock();lock.waitLock(10000);try{let all=rows_();if((owner&&all.some(x=>String(x.data.owner||'').toLowerCase()===owner))||(phone&&all.some(x=>String(x.data.phone||'').replace(/\D/g,'')===phone)))return {ok:false,status:'IDENTITY_EXISTS',message:'ಈ owner/mobile ಈಗಾಗಲೇ ನೋಂದಾಯಿಸಲಾಗಿದೆ. ಹೊಸ Shop ID ಬೇಕಿದ್ದರೆ Admin ಮೂಲಕ ಪ್ರತ್ಯೇಕ ಅಂಗಡಿ ಸೇರಿಸಿ.'};let id=Utilities.getUuid();sheet_().appendRow([id,name,owner,phone,'','LIFETIME','PENDING','','',1,'','', 'Separate shop license; awaiting admin approval',address]);return {ok:true,status:'PENDING',shopId:id,message:'Registration submitted. Admin approval is required.'}}finally{lock.releaseLock()}}
 function normKey_(k){return String(k||'').trim().toUpperCase().replace(/\s+/g,'')}
@@ -76,11 +78,11 @@ function verify_(p,lockAlreadyHeld){
     const dev=x.devices;
     if(!dev.includes(device)){if(dev.length>=x.limit)return {ok:false,status:'DEVICE_LIMIT',limit:x.limit};dev.push(device);sheet_().getRange(f.row,11).setValue(dev.join(','));}
     sheet_().getRange(f.row,12).setValue(now);
-    return {ok:!old,status:old?'EXPIRED':'ACTIVE',readOnly:old,person:x.person,shopId:x.shopId,shopName:x.shopName,owner:x.owner,phone:x.phone,address:x.address,gst:x.gst,plan:x.plan,expiry:x.expiry,deviceLimit:x.limit,devices:dev,serverTime:now.toISOString()};
+    return {ok:!old,status:old?'EXPIRED':'ACTIVE',readOnly:old,person:x.person,shopId:x.shopId,shopName:x.shopName,owner:x.owner,phone:x.phone,address:x.address,gst:x.gst,plan:x.plan,edition:x.edition,expiry:x.expiry,deviceLimit:x.limit,devices:dev,serverTime:now.toISOString()};
   }finally{if(lk)lk.releaseLock()}
 }
-function sync_(p){let v=verify_({key:p.key,device:p.device},true);if(!v.ok)throw new Error('License '+v.status);let data=p.data;if(!Array.isArray(data))throw new Error('Invalid data');writeShopDetails_(v);let file=shopFile_(v.shopId,v.shopName,true),old={data:[]};try{old=JSON.parse(file.getBlob().getDataAsString())}catch(_){}let m={};(old.data||[]).forEach(x=>{if(x&&x.id)m[x.id]=x});data.forEach(x=>{if(x&&x.id&&(!m[x.id]||Number(x.u||0)>=Number(m[x.id].u||0)))m[x.id]=x});let merged=Object.values(m);file.setContent(JSON.stringify({shopId:v.shopId,shopName:v.shopName,updated:new Date().toISOString(),data:merged}));return {ok:true,shopId:v.shopId,saved:data.length,total:merged.length}}
-function pull_(p){let v=verify_({key:p.key,device:p.device});if(!v.ok&&!v.readOnly)return v;let file=shopFile_(v.shopId,v.shopName,false);if(!file)return {ok:true,data:[]};let j=JSON.parse(file.getBlob().getDataAsString());return {ok:true,shopId:v.shopId,data:j.data||[]}}
+function sync_(p){let v=verify_({key:p.key,device:p.device},true);if(!v.ok)throw new Error('License '+v.status);if(v.edition!=='PREMIUM')throw new Error('Premium only');let data=p.data;if(!Array.isArray(data))throw new Error('Invalid data');writeShopDetails_(v);let file=shopFile_(v.shopId,v.shopName,true),old={data:[]};try{old=JSON.parse(file.getBlob().getDataAsString())}catch(_){}let m={};(old.data||[]).forEach(x=>{if(x&&x.id)m[x.id]=x});data.forEach(x=>{if(x&&x.id&&(!m[x.id]||Number(x.u||0)>=Number(m[x.id].u||0)))m[x.id]=x});let merged=Object.values(m);file.setContent(JSON.stringify({shopId:v.shopId,shopName:v.shopName,updated:new Date().toISOString(),data:merged}));return {ok:true,shopId:v.shopId,saved:data.length,total:merged.length}}
+function pull_(p){let v=verify_({key:p.key,device:p.device});if(!v.ok&&!v.readOnly)return v;if(v.edition!=='PREMIUM')return {ok:true,data:[]};let file=shopFile_(v.shopId,v.shopName,false);if(!file)return {ok:true,data:[]};let j=JSON.parse(file.getBlob().getDataAsString());return {ok:true,shopId:v.shopId,data:j.data||[]}}
 function adminLogin_(p){
   const pr=PropertiesService.getScriptProperties(),u=String(pr.getProperty('ADMIN_USER')||'').trim(),pw=pr.getProperty('ADMIN_PASS')||pr.getProperty('ADMIN_PIN');
   if(!u||!pw)throw new Error('Admin not configured: set ADMIN_USER and ADMIN_PASS in Script Properties');
@@ -344,6 +346,7 @@ function staff_(a,p){
   try{
     const x=(rows_().find(r=>String(r.data.shopId)===id)||{}).data;
     if(!x||x.status!=='ACTIVE'||(x.expiry&&new Date()>expEnd_(x.expiry)))throw new Error('ಅಂಗಡಿ ಲೈಸೆನ್ಸ್ ಸಕ್ರಿಯವಿಲ್ಲ');
+    if(x.edition!=='PREMIUM')throw new Error('ಸ್ಟಾಫ್ ಲಾಗಿನ್ Premium ನಲ್ಲಿ ಮಾತ್ರ');
     const file=shopFile_(id,x.shopName,false);if(!file)throw new Error('ಮಾಲೀಕರು ಮೊದಲು ಆನ್‌ಲೈನ್ ಸಿಂಕ್ ಮಾಡಬೇಕು');
     const j=JSON.parse(file.getBlob().getDataAsString()),D=j.data||[];
     if(!D.some(s=>s.type==='staff'&&!s.del&&String(s.name).toLowerCase()===name&&s.h===p.h)){c.put(fk,String(Number(c.get(fk)||0)+1),900);throw new Error('ಹೆಸರು ಅಥವಾ PIN ತಪ್ಪು')}
@@ -360,4 +363,46 @@ function staff_(a,p){
     j.data=D;j.updated=new Date().toISOString();file.setContent(JSON.stringify(j));
     return {ok:true,saved:saved};
   }finally{lk.releaseLock()}
+}
+
+// Column Q: PREMIUM / CLASSIC. Blank = Premium during trial, otherwise Classic.
+function edition_(r){const e=String(r[16]||'').trim().toUpperCase();if(e==='PREMIUM'||e==='CLASSIC')return e;return String(r[5]).toUpperCase()==='TRIAL'?'PREMIUM':'CLASSIC'}
+function adminSaveShop_(p){
+  admin_(p);const lk=LockService.getScriptLock();lk.waitLock(20000);
+  try{
+    const s=sheet_(),row=Number(p.row),f=p.f||{};
+    if(!Number.isInteger(row)||row<2||row>s.getLastRow()||String(s.getRange(row,1).getValue())!==String(p.shopId))throw new Error('ಪಟ್ಟಿ ಬದಲಾಗಿದೆ. ಮತ್ತೆ ತೆರೆಯಿರಿ');
+    const col={shopName:2,owner:3,phone:4,plan:6,status:7,start:8,expiry:9,limit:10,notes:13,address:14,gst:15,person:16,edition:17},out=[];
+    Object.keys(col).forEach(k=>{
+      if(f[k]===undefined)return;let v=String(f[k]).trim().slice(0,200);
+      if(k==='status'&&!['ACTIVE','EXPIRED','SUSPENDED','PENDING'].includes(v))throw new Error('Invalid status');
+      if(k==='edition'&&!['','CLASSIC','PREMIUM'].includes(v))throw new Error('Invalid edition');
+      if(k==='limit'){v=Number(v);if(!Number.isInteger(v)||v<1||v>50)throw new Error('Device limit 1-50')}
+      else if(k==='start'||k==='expiry'){if(!v)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(v))throw new Error('Date: YYYY-MM-DD');v=new Date(v+'T12:00:00+05:30')}
+      else if(/^[=+@-]/.test(v))v="'"+v;
+      out.push([col[k],v]);
+    });
+    out.forEach(o=>s.getRange(row,o[0]).setValue(o[1]));
+    if(f.clearDevices)s.getRange(row,11).setValue('');
+    return {ok:true};
+  }finally{lk.releaseLock()}
+}
+
+// Automatic approximate Indian rate: international price (gold-api.com) + India import duty. Nobody types anything.
+function metalRates_(p){
+  const v=verify_({key:p.key,device:p.device});
+  if(!v.ok||v.edition!=='PREMIUM')throw new Error('Premium only');
+  const c=CacheService.getScriptCache(),hit=c.get('india_rates');if(hit)return JSON.parse(hit);
+  const get=u=>JSON.parse(UrlFetchApp.fetch(u,{muteHttpExceptions:true}).getContentText());
+  let usdInr=0;
+  const gram=m=>{
+    let j={};try{j=get('https://api.gold-api.com/price/'+m+'/INR')}catch(e){}
+    let price=j.currency==='INR'?Number(j.price):0;
+    if(!price){usdInr=usdInr||Number(get('https://open.er-api.com/v6/latest/USD').rates.INR);price=Number(get('https://api.gold-api.com/price/'+m).price)*usdInr}
+    if(!(price>0))throw new Error('ದರ ಸಿಗಲಿಲ್ಲ. ನಂತರ ಪ್ರಯತ್ನಿಸಿ');
+    return price/31.1034768;
+  };
+  // import duty since 13-05-2026: gold, silver 15%; platinum 15.4%. Change here if the government changes it.
+  const out={ok:true,rates:{gold:Math.round(gram('XAU')*1.15*10),silver:Math.round(gram('XAG')*1.15*1000),plat:Math.round(gram('XPT')*1.154*10),date:Utilities.formatDate(new Date(),'Asia/Kolkata','yyyy-MM-dd')}};
+  c.put('india_rates',JSON.stringify(out),3600);return out;
 }
