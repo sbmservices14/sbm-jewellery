@@ -4,7 +4,7 @@ self.JMETALS=['ಚಿನ್ನ','ಬೆಳ್ಳಿ'];
 self.JCT=['ಬಿಡಿ ವಜ್ರ','ಬಿಡಿ ಕಲ್ಲು'];
 // metal names: [English, हिंदी]
 self.JML={'ಚಿನ್ನ':['Gold','सोना'],'ಬೆಳ್ಳಿ':['Silver','चांदी'],'ಪ್ಲಾಟಿನಂ':['Platinum','प्लैटिनम'],'ಬಿಡಿ ವಜ್ರ':['Loose Diamond','खुला हीरा'],'ಬಿಡಿ ಕಲ್ಲು':['Loose Stone','खुला रत्न'],'ಮುತ್ತು':['Pearl','मोती'],'ಹವಳ':['Coral','मूंगा']};
-self.JL=m=>JML[m]?[m,...JML[m]].join(' / '):m;
+self.JL=m=>{const l=typeof LANG!='undefined'?LANG:'kn';return JML[m]&&l!='kn'?JML[m][l=='hi'?1:0]:m};
 // staff page: show the metal names in 3 languages
 addEventListener('DOMContentLoaded',()=>{const s=document.getElementById('mt');if(!document.getElementById('login')||!s)return;
  const f=()=>[...s.options].forEach(o=>{if(o.textContent!==JL(o.value))o.textContent=JL(o.value)});new MutationObserver(f).observe(s,{childList:true});f()});

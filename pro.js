@@ -47,7 +47,7 @@ saveE=function(go_){if(isRO())return toast(t('roNo'));const wp=g('pt')?'':sv('wp
  ex.forEach(e=>{const v=ogOf(e.p);put({id:e.id,bid:uid(),at,type:'txn',shop:cur,date,dir:'P',party,wn,wp,item:'ಹಳೆಯ '+e.m,mt:e.m,qty:0,unit:'',price:0,amt:v,gross:v,paid:v,mode:'Exchange'})});
  const o=ORD&&byId(ORD);if(o&&adv&&(wn==o.name||party)){o.st=2;put(o)}ORD='';
  CART=[];toast(t('saved'));r();
- const x0={party,wn,wp,date};if(dir=='S'&&(party||wn||wp)){if(go_=='wa')waBillNow(x0);else if(go_=='sh'){BP=party||'w:'+wk(x0);BD=date;shareDoc('bill')}}};
+ const x0={party,wn,wp,date};if(dir=='S'){if(go_=='wa'&&(party||wn||wp))waBillNow(x0);else if(go_=='sh'){const z=tx().find(z=>z.bid==bid);if(z){BP=bk(z);BD=date;shareDoc('bill')}}}};
 delR=function(id){ask(`<h3>${t('delQ')}</h3><p class=mu>${t('delNote')}</p>`,()=>{const x=byId(id);[x.exid,x.exid2].forEach(k=>{const p=k&&byId(k);if(p){p.del=1;put(p)}});x.del=1;put(x);r()})};
 
 const _ai=addItem;addItem=function(){const n=CART.length;_ai();if(CART.length>n)['gw','sw','wst','huid'].forEach(i=>$('#'+i).value='')};
@@ -163,3 +163,41 @@ function ordDoc(id){const x=id&&byId(id),P=mkDoc(),title='📋 '+t('hOrd');pHead
  return{P,name:(x?'Order_'+x.name:'Orders_'+today())+'.pdf',phone:x?x.phone:'',msg:`${biz().name}\n${t('hOrd')}`+(x?`\n${x.name}: ${x.note||''}\n${ordHead()[5]}: ${fmt(+x.adv||0)}`:'')}}
 const ordShow=id=>shareDoc(()=>ordDoc(id));
 const _vo=V.ord;V.ord=()=>_vo().replace(/<button onclick=ordPdf\(\)>[^<]*<\/button>/,`<button onclick=ordShow()>👁 ${L3('Preview / Print / Share','Preview / Print / Share','प्रीव्यू / प्रिंट / शेयर')}</button>`).replace(/<button class=s onclick="waOrder\('(\w+)'\)">/g,(m,id)=>`<button class=s onclick="ordShow('${id}')">👁 🖨</button> `+m);
+
+/* ===== v12: today's rate, simple Sell form, day totals ===== */
+Object.assign(TR,{remB:['ನೆನಪಿಸಿ','Remind','याद दिलाएँ']});
+/* 1. rate saved in the morning fills itself on the Sell screen */
+function autoRate(){const p=document.getElementById('pr'),mt=document.getElementById('mt'),pu=document.getElementById('pu'),box=document.getElementById('jrq');if(!p||!mt||!pu||!box||EDIT||MODE!='S')return;
+ if(p.value&&!p.dataset.auto)return;
+ const list=RATES.filter(x=>x[1]==mt.value&&rateOf(x)),x=list.find(x=>x[2]==pu.value)||list.find(x=>x[0]=='g22')||list[0];
+ if(!x){if(p.dataset.auto){p.value='';p.dataset.auto=''}return}
+ p.value=rateOf(x);p.dataset.auto=1;pu.value=x[2];if(+g('q'))calc();
+ [...box.children].forEach(b=>{if(b.tagName=='BUTTON'){const on=b.textContent.startsWith(x[2]+' ');b.style.background=on?'#0b3d2e':'transparent';b.style.color=on?'#f4d675':'inherit'}});
+ if(rget().date!=today())box.append(el('small',{className:'red',textContent:'⚠ '+L3('ಇದು ಹಳೆಯ ದರ. ಇಂದಿನ ದರ ಹಾಕಿ','Old rate. Enter today’s rate','पुराना भाव। आज का भाव डालें')}))}
+document.addEventListener('input',e=>{if(e.target.id=='pr')e.target.dataset.auto=''},true);
+const _rt0=drawRates;drawRates=function(){_rt0();autoRate()};
+/* an auto-filled rate alone is not a new item */
+const _autoCur=curItem;curItem=function(){const p=$('#pr');return p&&p.dataset.auto&&!g('it').trim()&&!+g('q')&&!+g('am')?0:_autoCur()};
+const _add0=addItem;addItem=function(){_add0();drawRates()};
+/* 2. metal, item, weight, rate. Everything else under "more" */
+let MORE=false;
+document.head.append(el('style',{textContent:'body.simple .xo,body.simple:not(.credit) .xp{display:none!important}'}));
+const paint=()=>{document.body.classList.toggle('simple',!MORE&&!EDIT);document.body.classList.toggle('credit',['Pending','Partial'].includes(g('md')))};
+document.addEventListener('change',e=>{if(e.target.id=='md')paint()});
+function simplify(){const d=$('#dir')&&$('#dir').closest('.g');if(!d||!d.dataset.j||document.getElementById('moreB')||MODE!='S')return;
+ const mark=(id,c)=>{let e=document.getElementById(id);while(e&&e.parentElement!==d)e=e.parentElement;if(e)e.classList.add(c)};
+ ['dt','pu','stn','stw','str','gw','sw','wst','huid'].forEach(i=>mark(i,'xo'));['pt','wk'].forEach(i=>mark(i,'xp'));
+ [...d.children].forEach(e=>{if(e.style.order=='11')e.classList.add('xo')});
+ const c=document.getElementById('bmk');if(c)c.closest('.card').classList.add('xo');
+ const txt=()=>MORE?L3('➖ ಕಡಿಮೆ','➖ Less','➖ कम'):L3('➕ ಹೆಚ್ಚು ಆಯ್ಕೆ','➕ More options','➕ और विकल्प');
+ const b=el('button',{id:'moreB',type:'button',className:'o',textContent:txt()});b.style.cssText='grid-column:1/-1;order:55;margin:0';
+ b.onclick=()=>{MORE=!MORE;b.textContent=txt();paint()};d.append(b);paint();drawRates()}
+new MutationObserver(simplify).observe(document.body,{childList:true,subtree:true});
+/* 5. money received and paid, by Cash / QR / Bank */
+function dayCard(day){const M=['Cash','QR','Bank','?'],T={};M.forEach(m=>T[m]=[0,0]);const ok=x=>!day||x.date==day,add=(m,i,v)=>{T[M.includes(m)?m:'?'][i]+=+v||0};
+ tx().filter(ok).forEach(x=>{if(x.mode!='Exchange')add(x.mode,x.dir=='S'?0:1,(+x.paid||0)-(+x.oga||0)-(+x.adva||0))});
+ py().filter(ok).forEach(x=>add(x.mode,x.dir=='in'?0:1,x.amt));ex().filter(ok).forEach(x=>add(x.mode,1,x.amt));
+ const rows=M.filter(m=>m!='?'||T[m][0]||T[m][1]),tot=i=>fmt(r2(M.reduce((a,m)=>a+T[m][i],0)));
+ return `<div class=card><h4>💵 ${L3('ದಿನದ ಲೆಕ್ಕ','Day totals','दिन का हिसाब')} <small class=mu>${day?fd(day):t('cAll')}</small></h4><table><tr><th><th class=n>${L3('ಬಂದದ್ದು','In','आया')}<th class=n>${L3('ಕೊಟ್ಟದ್ದು','Out','गया')}</tr>${rows.map(m=>`<tr><td>${m=='?'?L3('ಇತರೆ','Other','अन्य'):m}<td class="n ok">${fmt(r2(T[m][0]))}<td class="n red">${fmt(r2(T[m][1]))}</tr>`).join('')}<tfoot><tr><td>${t('total')}<td class=n>${tot(0)}<td class=n>${tot(1)}</tr></tfoot></table></div>`}
+const _dash0=V.dash;V.dash=function(){return _dash0().replace('<div class=tiles>',dayCard(today())+'<div class=tiles>')};
+const _tday0=V.today;V.today=function(){return _tday0().replace('<div class=note>',dayCard(TF.d=='today'?today():TF.d)+'<div class=note>')};

@@ -1,5 +1,5 @@
 // SBM Jewellery service worker — works offline, always tries the newest version first
-const C='sbm-jewellery-v46';
+const C='sbm-jewellery-v48';
 const FILES=['./','index.html','config.js','jewel.js','pro.js','items.js','staff.html','manifest.json','icon-192.png','icon-512.png'];
 // Cloudflare sends staff.html -> /staff. A browser refuses to open a page from a "redirected" saved copy, so save a plain copy.
 const plain=async r=>r.redirected?new Response(await r.blob(),{status:r.status,statusText:r.statusText,headers:r.headers}):r;
