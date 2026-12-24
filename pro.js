@@ -179,19 +179,17 @@ const _rt0=drawRates;drawRates=function(){_rt0();autoRate()};
 /* an auto-filled rate alone is not a new item */
 const _autoCur=curItem;curItem=function(){const p=$('#pr');return p&&p.dataset.auto&&!g('it').trim()&&!+g('q')&&!+g('am')?0:_autoCur()};
 const _add0=addItem;addItem=function(){_add0();drawRates()};
-/* 2. metal, item, weight, rate. Everything else under "more" */
+/* 2. always shown: date, customer, purity, making and GST. Old metal, discount, advance can hide */
 let MORE=false;
-document.head.append(el('style',{textContent:'body.simple .xo,body.simple:not(.credit) .xp{display:none!important}'}));
-const paint=()=>{document.body.classList.toggle('simple',!MORE&&!EDIT);document.body.classList.toggle('credit',['Pending','Partial'].includes(g('md')))};
-document.addEventListener('change',e=>{if(e.target.id=='md')paint()});
-function simplify(){const d=$('#dir')&&$('#dir').closest('.g');if(!d||!d.dataset.j||document.getElementById('moreB')||MODE!='S')return;
- const mark=(id,c)=>{let e=document.getElementById(id);while(e&&e.parentElement!==d)e=e.parentElement;if(e)e.classList.add(c)};
- ['dt','pu','stn','stw','str','gw','sw','wst','huid'].forEach(i=>mark(i,'xo'));['pt','wk'].forEach(i=>mark(i,'xp'));
- [...d.children].forEach(e=>{if(e.style.order=='11')e.classList.add('xo')});
- const c=document.getElementById('bmk');if(c)c.closest('.card').classList.add('xo');
- const txt=()=>MORE?L3('➖ ಕಡಿಮೆ','➖ Less','➖ कम'):L3('➕ ಹೆಚ್ಚು ಆಯ್ಕೆ','➕ More options','➕ और विकल्प');
- const b=el('button',{id:'moreB',type:'button',className:'o',textContent:txt()});b.style.cssText='grid-column:1/-1;order:55;margin:0';
- b.onclick=()=>{MORE=!MORE;b.textContent=txt();paint()};d.append(b);paint();drawRates()}
+document.head.append(el('style',{textContent:'body.simple .xo{display:none!important}'}));
+const paint=()=>document.body.classList.toggle('simple',!MORE&&!EDIT);
+function simplify(){const m=document.getElementById('bmk');if(!m||document.getElementById('moreB'))return;const card=m.closest('.card'),adv=document.getElementById('bad');
+ ['dsv','dst','ogamt','osamt'].forEach(i=>{const e=document.getElementById(i);if(e)e.closest('label').classList.add('xo')});
+ if(card.lastElementChild!==m.closest('.g'))card.lastElementChild.classList.add('xo');
+ const name=()=>adv?L3('ಹಳೆಯ ಚಿನ್ನ / ಬೆಳ್ಳಿ, ರಿಯಾಯಿತಿ, ಮುಂಗಡ','Old gold / silver, discount, advance','पुराना सोना / चांदी, छूट, अग्रिम'):L3('ರಿಯಾಯಿತಿ','Discount','छूट');
+ const txt=()=>(MORE?'− ':'+ ')+name();
+ const b=el('button',{id:'moreB',type:'button',className:'o',textContent:txt()});b.style.cssText='width:100%;margin:8px 0 0';
+ b.onclick=()=>{MORE=!MORE;b.textContent=txt();paint()};card.append(b);paint()}
 new MutationObserver(simplify).observe(document.body,{childList:true,subtree:true});
 /* 5. money received and paid, by Cash / QR / Bank */
 function dayCard(day){const M=['Cash','QR','Bank','?'],T={};M.forEach(m=>T[m]=[0,0]);const ok=x=>!day||x.date==day,add=(m,i,v)=>{T[M.includes(m)?m:'?'][i]+=+v||0};

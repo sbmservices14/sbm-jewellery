@@ -92,7 +92,8 @@ function enhance(){const box=$('#dir').closest('.g');if(box.dataset.j)return;box
  label('pu',T3('ಶುದ್ಧತೆ','Purity','शुद्धता'));label('stn',T3('ಕಲ್ಲು / ವಜ್ರ','Stone / diamond','पत्थर / हीरा'));label('stw',T3('ಕ್ಯಾರಟ್','Carat','कैरेट'));label('str',T3('ಕಲ್ಲಿನ ದರ ₹','Stone rate ₹','पत्थर भाव ₹'));label('gp','GST %');
  const bar=document.createElement('div');bar.style.cssText='grid-column:1/-1;order:11';box.append(bar);
  const dsv=document.getElementById('dsv'),bill=dsv&&dsv.closest('.g');
- [['pu',T3('ಶುದ್ಧತೆ','Purity','शुद्धता'),['pu']],['st',T3('ಕಲ್ಲು / ವಜ್ರ','Stone','पत्थर'),['stn','stw','str']]].forEach(([k,name,ids])=>{
+ place('pu',8);
+  [['st',T3('ಕಲ್ಲು / ವಜ್ರ','Stone','पत्थर'),['stn','stw','str']]].forEach(([k,name,ids])=>{
   const els=ids.map(id=>id=='dsv'?bill:row(id)).filter(Boolean);ids.forEach((id,n)=>place(id,12+n));
   let open=jOpen[k]||ids.some(id=>id!='idt'&&+(document.getElementById(id)||{}).value>0||(id=='pu'&&$('#pu').value));
   const b=chip('',false,()=>{open=jOpen[k]=!open;show()});
