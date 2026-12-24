@@ -22,10 +22,10 @@ function delStaff(id){const x=byId(id);x.del=1;put(x);sbmCloudSave();r()}
 const _home=V.dash,_more=V.more;
 V.dash=function(){return _home()+rateCard()+staffCard()};
 V.more=function(){return planCard()+_more()+staffCard()};
-function staffCard(){return (isRO()?'':`<div class=card><h4>👥 ಸ್ಟಾಫ್ ಲಾಗಿನ್</h4><div class=li><span style="word-break:break-all"><small class=mu>Shop ID</small><br><b>${esc(lic().shopId||'')}</b></span><button class=s onclick="copyText(lic().shopId)">📋</button></div>
+function staffCard(){return (isRO()?'':`<div class=card><h4>👥 ${T3('ಸ್ಟಾಫ್ ಲಾಗಿನ್','Staff login','स्टाफ़ लॉगिन')}</h4><div class=li><span style="word-break:break-all"><small class=mu>Shop ID</small><br><b>${esc(lic().shopId||'')}</b></span><button class=s onclick="copyText(lic().shopId)">📋</button></div>
  <div class=li><span style="word-break:break-all"><small class=mu>${T3('ಸ್ಟಾಫ್ ಲಾಗಿನ್ ಲಿಂಕ್','Staff login link','स्टाफ़ लॉगिन लिंक')}</small><br>${esc(staffUrl())}</span><button class=s onclick="copyText(staffUrl())">📋</button></div>
- <div class=g><label>ಹೆಸರು<input id=sn></label><label>PIN<input id=sp type=password inputmode=numeric maxlength=8></label></div><button onclick="addStaff()">➕ ಸ್ಟಾಫ್ ಸೇರಿಸಿ</button>
- ${staffList().map(s=>`<div class=li><span>${esc(s.name)}</span><button class="s" onclick="resetPin('${s.id}')">🔑 PIN ಬದಲಿಸಿ</button><button class="s r" onclick="delStaff('${s.id}')">✕</button></div>`).join('')}</div>`)};
+ <div class=g><label>${T3('ಹೆಸರು','Name','नाम')}<input id=sn></label><label>PIN<input id=sp type=password inputmode=numeric maxlength=8></label></div><button onclick="addStaff()">➕ ${T3('ಸ್ಟಾಫ್ ಸೇರಿಸಿ','Add staff','स्टाफ़ जोड़ें')}</button>
+ ${staffList().map(s=>`<div class=li><span>${esc(s.name)}</span><button class="s" onclick="resetPin('${s.id}')">🔑 ${T3('PIN ಬದಲಿಸಿ','Change PIN','PIN बदलें')}</button><button class="s r" onclick="delStaff('${s.id}')">✕</button></div>`).join('')}</div>`)};
 // bring staff entries into the owner's app while online
 const pullStaff=()=>{if(premium()&&navigator.onLine&&DB&&staffList().length)sbmCloudPull()};
 setInterval(pullStaff,300000);addEventListener('online',pullStaff);

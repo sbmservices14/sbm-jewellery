@@ -365,7 +365,7 @@ if(a==='pno')return run(()=>A('adminRejectPayment',{row:r}))};
 draw();load()})}
 
 function sbmLogout(){if(confirm(sbmT('loQ'))){localStorage.removeItem('sbjLicense');location.reload()}}
-const sbmL=()=>localStorage.lang||'kn';
+const sbmL=()=>localStorage.lang||'en';
 const sbmT=k=>{const a=SBT[k];return a?(a[{en:0,kn:1,hi:2}[sbmL()]??0]||a[0]):k};
 function sbmJsonpOnce(params,ms){return new Promise((resolve,reject)=>{if(!/^https:\/\//.test(SBM_LICENSE_API)){{const e=new Error(sbmT('notcfg'));e.cfg=1;reject(e)};return}const cb='sbmcb_'+Math.random().toString(36).slice(2);const sc=document.createElement('script');let done=false;function fin(){done=true;clearTimeout(timer);try{delete window[cb]}catch(_){window[cb]=undefined}sc.remove()}const timer=setTimeout(()=>{if(done)return;fin();const e=new Error('TIMEOUT');e.kind='TIMEOUT';reject(e)},ms||25000);window[cb]=x=>{if(done)return;fin();resolve(x)};sc.onerror=()=>{if(done)return;fin();const e=new Error('SCRIPT');e.kind='SCRIPT';reject(e)};sc.async=true;sc.referrerPolicy='no-referrer';sc.src=SBM_LICENSE_API+'?'+new URLSearchParams({...params,callback:cb,_:Date.now()}).toString();document.head.append(sc)})}
 function sbmClassify(t,st){t=String(t||'');if(/accounts\.google\.com|ServiceLogin/i.test(t))return 'LOGIN';if(/Authorization is required|requires? authori[sz]ation|ಅನುಮತಿ/i.test(t))return 'AUTH';if(/Script function not found/i.test(t))return 'NOFUNC';if(st===404||/Unable to open the file|file you have requested|does not exist/i.test(t))return 'NOTFOUND';if(/TypeError|ReferenceError|SyntaxError|Exception/i.test(t))return 'SCRIPTERR';return 'HTML'}
