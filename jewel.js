@@ -12,17 +12,18 @@ fillE=function(){_fill();const x=byId(EDIT);if(!x)return;fillLists(x.mt);$('#stn
 
 async function staffHash(shopId,name,pin){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(shopId+'|'+name.toLowerCase()+'|'+pin));return[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('')}
 const staffList=()=>D.filter(x=>x.type=='staff'&&!x.del);
+const staffSaved=(ok,m)=>ok?toast(m):alert('⚠ ಈ ಸಾಧನದಲ್ಲಿ ಸೇವ್ ಆಗಿದೆ, ಆದರೆ ಆನ್‌ಲೈನ್‌ಗೆ ಹೋಗಿಲ್ಲ. ಸ್ಟಾಫ್ ಇನ್ನೂ ಲಾಗಿನ್ ಆಗಲು ಆಗುವುದಿಲ್ಲ. ಇಂಟರ್ನೆಟ್ ಆನ್ ಮಾಡಿ ಆ್ಯಪ್ ಮತ್ತೆ ತೆರೆಯಿರಿ.');
 async function addStaff(){if(!premium())return toast(onlyMsg());const n=g('sn').trim(),p=g('sp');if(!n||!/^\d{6,8}$/.test(p))return toast('ಹೆಸರು ಮತ್ತು 6–8 ಅಂಕೆಯ PIN ಹಾಕಿ');
  if(staffList().some(s=>s.name.toLowerCase()==n.toLowerCase()))return toast('ಈ ಹೆಸರು ಈಗಾಗಲೇ ಇದೆ');
- put({id:'staff_'+uid(),type:'staff',name:n,h:await staffHash(lic().shopId,n,p)});await sbmCloudSave();r()}
+ put({id:'staff_'+uid(),type:'staff',name:n,h:await staffHash(lic().shopId,n,p)});staffSaved(await sbmCloudSave(),'ಸ್ಟಾಫ್ ಸೇರಿಸಲಾಗಿದೆ ✔');r()}
 async function resetPin(id){const x=byId(id);if(!premium())return toast(onlyMsg());if(!navigator.onLine)return toast('PIN ಬದಲಿಸಲು ಇಂಟರ್ನೆಟ್ ಬೇಕು');
  const p=prompt(x.name+' — ಹೊಸ PIN (6–8 ಅಂಕೆ)');if(p===null)return;if(!/^\d{6,8}$/.test(p))return toast('6–8 ಅಂಕೆಯ PIN ಹಾಕಿ');
- x.h=await staffHash(lic().shopId,x.name,p);x.u=Date.now();put(x);await sbmCloudSave();toast('ಹೊಸ PIN ಸೇವ್ ಆಗಿದೆ');r()}
+ x.h=await staffHash(lic().shopId,x.name,p);x.u=Date.now();put(x);staffSaved(await sbmCloudSave(),'ಹೊಸ PIN ಸೇವ್ ಆಗಿದೆ ✔');r()}
 function delStaff(id){const x=byId(id);x.del=1;put(x);sbmCloudSave();r()}
 const _home=V.dash,_more=V.more;
 V.dash=function(){return _home()+rateCard()+staffCard()};
 V.more=function(){return planCard()+_more()+staffCard()};
-function staffCard(){return (isRO()?'':`<div class=card><h4>👥 ${T3('ಸ್ಟಾಫ್ ಲಾಗಿನ್','Staff login','स्टाफ़ लॉगिन')}</h4><div class=li><span style="word-break:break-all"><small class=mu>Shop ID</small><br><b>${esc(lic().shopId||'')}</b></span><button class=s onclick="copyText(lic().shopId)">📋</button></div>
+function staffCard(){return (isRO()?'':!premium()?`<div class=card><h4>👥 ${T3('ಸ್ಟಾಫ್ ಲಾಗಿನ್','Staff login','स्टाफ़ लॉगिन')}</h4><p class=mu>🔒 ${onlyMsg()}</p></div>`:`<div class=card><h4>👥 ${T3('ಸ್ಟಾಫ್ ಲಾಗಿನ್','Staff login','स्टाफ़ लॉगिन')}</h4><div class=li><span style="word-break:break-all"><small class=mu>Shop ID</small><br><b>${esc(lic().shopId||'')}</b></span><button class=s onclick="copyText(lic().shopId)">📋</button></div>
  <div class=li><span style="word-break:break-all"><small class=mu>${T3('ಸ್ಟಾಫ್ ಲಾಗಿನ್ ಲಿಂಕ್','Staff login link','स्टाफ़ लॉगिन लिंक')}</small><br>${esc(staffUrl())}</span><button class=s onclick="copyText(staffUrl())">📋</button></div>
  <div class=g><label>${T3('ಹೆಸರು','Name','नाम')}<input id=sn></label><label>PIN<input id=sp type=password inputmode=numeric maxlength=8></label></div><button onclick="addStaff()">➕ ${T3('ಸ್ಟಾಫ್ ಸೇರಿಸಿ','Add staff','स्टाफ़ जोड़ें')}</button>
  ${staffList().map(s=>`<div class=li><span>${esc(s.name)}</span><button class="s" onclick="resetPin('${s.id}')">🔑 ${T3('PIN ಬದಲಿಸಿ','Change PIN','PIN बदलें')}</button><button class="s r" onclick="delStaff('${s.id}')">✕</button></div>`).join('')}</div>`)};
@@ -43,7 +44,7 @@ function fillLists(mt){const s=document.getElementById('jsel'),m=document.getEle
  const v=mt||m.value,l=jlist('mt').map(o=>o.value);m.replaceChildren(...[...new Set([...l,...(v?[v]:[])])].map(n=>new Option(n,n)));if(v)m.value=v}
 new MutationObserver(()=>{const s=document.getElementById('jsel');if(s&&!s.length)fillLists()}).observe(document.body,{childList:true,subtree:true});fillLists();
 
-const staffUrl=()=>new URL('staff.html',location.href).href;
+const staffUrl=()=>new URL('staff.html?shop='+encodeURIComponent(lic().shopId||''),location.href).href;
 function copyText(t){navigator.clipboard.writeText(t).then(()=>toast(T3('ಕಾಪಿ ಆಯಿತು','Copied','कॉपी हो गया')))}
 
 /* Simple buy/sell screen: metal -> item -> weight -> rate; extras behind + buttons */
