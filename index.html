@@ -712,7 +712,7 @@ function openP(k){const a=tx().filter(x=>gKey(x)==k).sort(newest);if(!a.length)r
   if(s.e){EDIT=s.e;tab='entry';r();scrollTo(0,0)}else if(s.d)delR(s.d);else if(s.a)billAct(s.a,s.id)}}
 /* 4 simple bill buttons */
 Object.assign(TR,{bShare:['ಹಂಚಿ','Share','शेयर'],bPrint:['ಪ್ರಿಂಟ್','Print','प्रिंट']});
-const billBtns=id=>`<div class=bill4>${[['wa','💬','WhatsApp'],['sh','📤',t('bShare')],['pr','🖨️',t('bPrint')],['dl','⬇️','PDF']].map(([a,i,n])=>`<button data-a="${a}" data-id="${id}"><span>${i}</span>${n}</button>`).join('')}</div>`;
+let billBtns=id=>`<div class=bill4>${[['wa','💬','WhatsApp'],['sh','📤',t('bShare')],['pr','🖨️',t('bPrint')],['dl','⬇️','PDF']].map(([a,i,n])=>`<button data-a="${a}" data-id="${id}"><span>${i}</span>${n}</button>`).join('')}</div>`;
 async function billAct(act,id){const x=id&&byId(id);if(x){BP=bk(x);BD=x.date}if(!billT().length)return toast(t('nodata'));if(act=='wa')return sendBill();
  try{const o=buildBill();pFoot(o.P);const name=o.name.replace(/[\\/:*?"<>|]+/g,'_'),F=new File([pdfBytes(o.P.pages)],name,{type:'application/pdf'});
   if(act=='pr'){let a=$('#pa');if(a)a.remove();a=document.createElement('div');a.id='pa';document.body.append(a);

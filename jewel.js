@@ -91,14 +91,14 @@ function enhance(){const box=$('#dir').closest('.g');if(box.dataset.j)return;box
  label('pu',T3('ಶುದ್ಧತೆ','Purity','शुद्धता'));label('stn',T3('ಕಲ್ಲು / ವಜ್ರ','Stone / diamond','पत्थर / हीरा'));label('stw',T3('ಕ್ಯಾರಟ್','Carat','कैरेट'));label('str',T3('ಕಲ್ಲಿನ ದರ ₹','Stone rate ₹','पत्थर भाव ₹'));label('gp','GST %');
  const bar=document.createElement('div');bar.style.cssText='grid-column:1/-1;order:11';box.append(bar);
  const dsv=document.getElementById('dsv'),bill=dsv&&dsv.closest('.g');
- [['pu',T3('ಶುದ್ಧತೆ','Purity','शुद्धता'),['pu']],['st',T3('ಕಲ್ಲು / ವಜ್ರ','Stone','पत्थर'),['stn','stw','str']],['gst','GST',['gp']],['dis',T3('ರಿಯಾಯಿತಿ','Discount','छूट'),['idv','idt','dsv']]].forEach(([k,name,ids])=>{
+ [['pu',T3('ಶುದ್ಧತೆ','Purity','शुद्धता'),['pu']],['st',T3('ಕಲ್ಲು / ವಜ್ರ','Stone','पत्थर'),['stn','stw','str']]].forEach(([k,name,ids])=>{
   const els=ids.map(id=>id=='dsv'?bill:row(id)).filter(Boolean);ids.forEach((id,n)=>place(id,12+n));
   let open=jOpen[k]||ids.some(id=>id!='idt'&&+(document.getElementById(id)||{}).value>0||(id=='pu'&&$('#pu').value));
   const b=chip('',false,()=>{open=jOpen[k]=!open;show()});
   const show=()=>{els.forEach(e=>e.style.display=open?'':'none');b.textContent=(open?'− ':'+ ')+name};show();bar.append(b)});
  drawChips()}
 new MutationObserver(()=>{if(document.getElementById('jsel'))enhance()}).observe(document.body,{childList:true,subtree:true});
-const _fill2=fillE;fillE=function(){_fill2();const d=$('#dir').closest('.g');['idv','gp','stw','pu'].forEach(id=>{const e=$('#'+id);if(e.value){let p=e;while(p.parentElement!==d)p=p.parentElement;p.style.display=''}});drawChips()};
+const _fill2=fillE;fillE=function(){_fill2();const d=$('#dir').closest('.g');['stw','pu'].forEach(id=>{const e=$('#'+id);if(e.value){let p=e;while(p.parentElement!==d)p=p.parentElement;p.style.display=''}});drawChips()};
 
 /* Classic = offline only (phone/PC). Premium = cloud sync, Drive backup, staff login. */
 function premium(){return lic().edition==='PREMIUM'}
