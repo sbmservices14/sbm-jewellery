@@ -358,16 +358,17 @@ function organizeDrive(){
 
 /* Staff: write-only access. No Google mail or Drive needed for staff. */
 function staff_(a,p){
-  const id=String(p.shopId||'').trim(),name=String(p.name||'').trim().toLowerCase(),c=CacheService.getScriptCache(),fk='st_'+id+'_'+name;
+  const id=String(p.shopId||'').replace(/\s+/g,'').toLowerCase(),name=String(p.name||'').trim().toLowerCase(),c=CacheService.getScriptCache(),fk='st_'+id+'_'+name;
   if(Number(c.get(fk)||0)>=5)throw new Error('ಹೆಚ್ಚು ತಪ್ಪು ಪ್ರಯತ್ನ. 15 ನಿಮಿಷ ಬಿಟ್ಟು ಪ್ರಯತ್ನಿಸಿ');
   const lk=LockService.getScriptLock();lk.waitLock(20000);
   try{
-    const x=(rows_().find(r=>String(r.data.shopId)===id)||{}).data;
+    const x=(rows_().find(r=>String(r.data.shopId).toLowerCase()===id)||{}).data;
     if(!x||x.status!=='ACTIVE'||(x.expiry&&new Date()>expEnd_(x.expiry)))throw new Error('ಅಂಗಡಿ ಲೈಸೆನ್ಸ್ ಸಕ್ರಿಯವಿಲ್ಲ');
     if(x.edition!=='PREMIUM')throw new Error('ಸ್ಟಾಫ್ ಲಾಗಿನ್ Premium ನಲ್ಲಿ ಮಾತ್ರ');
-    const file=shopFile_(id,x.shopName,false);if(!file)throw new Error('ಮಾಲೀಕರು ಮೊದಲು ಆನ್‌ಲೈನ್ ಸಿಂಕ್ ಮಾಡಬೇಕು');
+    const file=shopFile_(x.shopId,x.shopName,false);if(!file)throw new Error('ಮಾಲೀಕರು ಮೊದಲು ಆನ್‌ಲೈನ್ ಸಿಂಕ್ ಮಾಡಬೇಕು');
     const j=JSON.parse(file.getBlob().getDataAsString()),D=j.data||[];
-    if(!D.some(s=>s.type==='staff'&&!s.del&&String(s.name).toLowerCase()===name&&s.h===p.h)){c.put(fk,String(Number(c.get(fk)||0)+1),900);throw new Error('ಹೆಸರು ಅಥವಾ PIN ತಪ್ಪು')}
+    if(!D.some(s=>s.type==='staff'&&!s.del&&String(s.name).toLowerCase()===name&&s.h===p.h)){c.put(fk,String(Number(c.get(fk)||0)+1),900);throw new Error('ಹೆಸರು ಅಥವಾ PIN ತಪ್ಪು. ಹೊಸದಾಗಿ ಸೇರಿಸಿದ್ದರೆ ಮಾಲೀಕರ ಆ್ಯಪ್ ಆನ್‌ಲೈನ್ sync ಆಗಿರಬೇಕು')}
+    c.remove(fk);
     if(a==='staffLogin')return {ok:true,shopName:x.shopName,shops:D.filter(s=>s.type==='shop'&&!s.del).map(s=>({id:s.id,name:s.name})),items:D.filter(s=>s.type==='jitem'&&!s.del).map(s=>({k:s.k,name:s.name}))};
     const have={};D.forEach(d=>have[d.id]=1);const saved=[];
     (Array.isArray(p.data)?p.data.slice(0,200):[]).forEach(e=>{
