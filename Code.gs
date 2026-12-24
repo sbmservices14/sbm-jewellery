@@ -2,7 +2,7 @@
  * Deploy as Web app: Execute as Me; access Anyone. Keep the spreadsheet/Drive private.
  * Set Script Properties ADMIN_USER and ADMIN_PASS before deployment. Never commit credentials.
  */
-const CFG={SHEET:'SBM_Licenses',ROOT_FOLDER:'SBM Jewellery',SHOPS_FOLDER:'Shops',VERSION:'3.3',TZ:'Asia/Kolkata'};
+const CFG={SHEET:'SBM_Licenses',ROOT_FOLDER:'SBM Jewellery',SHOPS_FOLDER:'Shops',VERSION:'3.4',TZ:'Asia/Kolkata'};
 let _book=null,_ADMIN_OK=false;
 function ymd_(d){if(!d)return '';if(Object.prototype.toString.call(d)==='[object Date]')return isNaN(d.getTime())?'':Utilities.formatDate(d,CFG.TZ,'yyyy-MM-dd');return String(d).slice(0,10)}
 function expEnd_(x){return new Date(ymd_(x)+'T23:59:59+05:30')}
@@ -30,6 +30,7 @@ function route_(a,p,body){
   if(a==='adminMarkPaid')return adminMarkPaid_(p);
   if(a==='updateProfile')return updateProfile_(p);
   if(a==='verify')return verify_(p);
+  if(a==='logout')return logout_(p);
   if(a==='sync'){const lk=LockService.getScriptLock();lk.waitLock(20000);try{return sync_(p)}finally{lk.releaseLock()}}
   if(a==='pull')return pull_(p);
   if(a==='adminLogin')return adminLogin_(p);
@@ -262,9 +263,26 @@ function googleLogin_(p){
       f={row:sheet_().getLastRow(),data:rowObj_(sheet_().getRange(sheet_().getLastRow(),1,1,17).getValues()[0])};
     }
     if(!f.data.key)return {ok:false,status:f.data.status||'PENDING'};
+    // WhatsApp ತರಹ: Google ಸೈನ್-ಇನ್ ಆದ ಮಾಲೀಕರು ಒಪ್ಪಿದರೆ ಹಳೆಯ ಸಾಧನ ಲಾಗೌಟ್ ಆಗಿ ಈ ಸಾಧನ ಸೇರುತ್ತದೆ
+    const x=f.data,dev=x.devices;
+    if((x.status==='ACTIVE'||x.status==='EXPIRED')&&!dev.includes(device)&&dev.length>=x.limit){
+      if(String(p.takeover)!=='1')return {ok:false,status:'DEVICE_IN_USE',limit:x.limit};
+      const keep=dev.slice(dev.length-x.limit+1);keep.push(device);
+      sheet_().getRange(f.row,11).setValue(keep.join(','));
+    }
     const out=verify_({key:f.data.key,device:device},true);
     if(!out.ok&&!out.readOnly)return out;
     out.key=f.data.key;out.email=g.email;return out;
+  }finally{lk.releaseLock()}
+}
+// ಲಾಗೌಟ್ ಮಾಡಿದಾಗ ಆ ಸಾಧನದ ಜಾಗ ಖಾಲಿ ಆಗುತ್ತದೆ
+function logout_(p){
+  const lk=LockService.getScriptLock();lk.waitLock(20000);
+  try{
+    const f=find_(p.key),device=String(p.device||'').trim();
+    if(!f||!device)return {ok:false,status:'INVALID'};
+    sheet_().getRange(f.row,11).setValue(f.data.devices.filter(d=>d!==device).join(','));
+    return {ok:true};
   }finally{lk.releaseLock()}
 }
 function adminShopData_(p){
