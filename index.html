@@ -602,7 +602,7 @@ const bal=p=>bals()[p]||{r:0,p:0};
 const grp=(a,f,k='amt')=>{let o={};a.forEach(x=>{let q=f(x);o[q]=(o[q]||0)+(+x[k]||0)});for(let q in o)o[q]=r2(o[q]);return o};
 const topN=(o,n=6)=>{let e=Object.entries(o).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1]),r=Object.fromEntries(e.slice(0,n)),x=e.slice(n).reduce((s,a)=>s+a[1],0);if(x)r[t('others')]=x;return r};
 const byDate=(a,b)=>a.date<b.date?-1:a.date>b.date?1:0;
-function stock(){let m={};tx().filter(x=>!x.sm).sort((a,b)=>byDate(a,b)||((a.dir=='P'?0:1)-(b.dir=='P'?0:1))||((a.u||0)-(b.u||0))).map(x=>({...x,brand:[x.mt,x.pu].filter(Boolean).join(' ')})).forEach(x=>{let k=[x.item,x.brand,x.unit].join('|'),s=m[k]=m[k]||{lots:[],bi:0,so:0,neg:0,sup:''},q=+x.qty||0;
+function stock(){let m={};tx().filter(x=>!x.sm).sort((a,b)=>byDate(a,b)||((a.dir=='P'?0:1)-(b.dir=='P'?0:1))||((a.u||0)-(b.u||0))).filter(x=>!(x.mode=='Exchange'&&!x.qty)).map(x=>({...x,brand:[x.mt,x.pu].filter(Boolean).join(' ')})).forEach(x=>{let k=[x.item,x.brand,x.unit].join('|'),s=m[k]=m[k]||{lots:[],bi:0,so:0,neg:0,sup:''},q=+x.qty||0;
  if(x.dir=='P'){s.lots.push({d:x.date,q});s.bi+=q;s.sup=pn(x.party)}else{s.so+=q;for(let l of s.lots){let u=Math.min(l.q,q);l.q-=u;q-=u;if(!q)break}s.neg+=q}});
  return Object.entries(m).map(([k,s])=>{let l=s.lots.filter(l=>l.q>0),[i,b,u]=k.split('|');return{i,b,u,bi:s.bi,so:s.so,sup:s.sup,q:+(l.reduce((a,b)=>a+b.q,0)-s.neg).toFixed(3),age:l.length?Math.floor((Date.now()-new Date(l[0].d))/864e5):0}})}
 function days(f,e){let a=[],d=new Date(f+'T00:00'),z=new Date(e+'T00:00');while(d<=z&&a.length<400){a.push(ld(d));d.setDate(d.getDate()+1)}return a}

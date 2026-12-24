@@ -20,8 +20,10 @@ function totals(items){const M=nv('bmk'),k=sv('bmkt')||'p',gp=nv('bgp'),sm=items
  const sum_=R=>r2(R.reduce((a,x)=>a+x.amt,0));let rows=calcRows(0);const want=nv('bft');
  if(want){let d=r2(want-sum_(rows));if(d<=-1){rows=calcRows(r2(-d/(1+gp/100)));d=r2(want-sum_(rows))}const z=rows[rows.length-1];z.bro=d;z.ro=r2(z.ro+d);z.amt=r2(z.amt+d)}
  return{sub,D,rows,net:sum_(rows)}}
-const ogOf=p=>r2(nv(p+'w')*(1-Math.min(nv(p+'d'),100)/100)*nv(p+'r')),ogValue=()=>r2(ogOf('og')+ogOf('os'));
-const OLD=['ogw','ogd','ogr','osw','osd','osr'],EX=[['og','ಚಿನ್ನ'],['os','ಬೆಳ್ಳಿ']];
+const ogOf=p=>r2(Math.max(0,nv(p+'amt'))),ogValue=()=>r2(ogOf('og')+ogOf('os'));
+/* rupee value of old metal; earlier versions saved weight x rate, so work those out */
+const amtOf=(x,p)=>{if(x[p+'amt']!==undefined)return x[p+'amt'];const o=oldOf(x);return r2((o[p+'w']||0)*(1-(o[p+'d']||0)/100)*(o[p+'r']||0))};
+const OLD=['ogamt','osamt'],EX=[['og','ಚಿನ್ನ'],['os','ಬೆಳ್ಳಿ']];
 /* records saved by the earlier version kept silver in the gold fields */
 const oldOf=x=>x.ogm=='ಬೆಳ್ಳಿ'?{...x,osw:x.ogw,osd:x.ogd,osr:x.ogr,ogw:0,ogd:0,ogr:0}:x;
 sumR=function(){const e=$('#bsum');if(!e)return;const c=sv('it')&&nv('am')?curItem():0,items=[...(EDIT?[]:CART),...(c?[c]:[])];if(!items.length){e.innerHTML='';return}
@@ -32,7 +34,7 @@ saveE=function(go_){if(isRO())return toast(t('roNo'));const wp=g('pt')?'':sv('wp
  if(go_&&wp&&!waNum(wp))return toast(L3('ಮೊಬೈಲ್ 10 ಅಂಕೆ ಹಾಕಿ','Enter a 10-digit mobile','10 अंकों का मोबाइल डालें'));
  const cu=curItem();if(cu===null)return;const items=EDIT?[]:[...CART];if(cu)items.push(cu);if(!items.length)return toast(t('needItem'));
  const dir=g('dir'),party=g('pt'),date=g('dt')||today(),md=g('md'),old=EDIT?byId(EDIT):null,T=totals(items);
- const O=old?oldOf(old):{},og={};OLD.forEach(k=>og[k]=old?O[k]||0:nv(k));const ogv=old?O.ogv||0:dir=='S'?ogValue():0;
+ const O=old?oldOf(old):{},og={};EX.forEach(([p])=>og[p+'amt']=old?amtOf(O,p):ogOf(p));const ogv=old?O.ogv||0:dir=='S'?ogValue():0;
  const ex=old||dir!='S'?[]:EX.filter(([p])=>ogOf(p)>0).map(([p,m])=>({p,m,id:uid()}));
  const oga=Math.min(old?O.oga??ogv:ogv,T.net),adv=nv('bad');if(adv>r2(T.net-oga)+.009)return toast(L3('ಮುಂಗಡ ಬಿಲ್‌ಗಿಂತ ಹೆಚ್ಚು','Advance is more than the bill','अग्रिम बिल से ज़्यादा है'));
  const pv=sv('pd');if(md=='Partial'&&pv==='')return toast(t('needPaid'));
@@ -42,7 +44,7 @@ saveE=function(go_){if(isRO())return toast(t('roNo'));const wp=g('pt')?'':sv('wp
  if(old){old.del=2;put(old)}EDIT='';let rem=pd,ro_=oga,ra=adv;
  items.forEach((x,i)=>{const s=T.rows[i],p=i==items.length-1?rem:Math.min(s.amt,rem),a=r2(Math.min(p,ro_)),b=r2(Math.min(p-a,ra));rem=r2(rem-p);ro_=r2(ro_-a);ra=r2(ra-b);
   put({...x,...s,id:uid(),bid,at,bno,type:'txn',shop:cur,date,dir,party,wn,wp,mode:md,paid:p,oga:a,adva:b,ogv:i?0:ogv,ogm:'',...Object.fromEntries(OLD.map(k=>[k,i?0:og[k]])),exid:i?'':exids[0]||'',exid2:i?'':exids[1]||''})});
- ex.forEach(e=>{const v=ogOf(e.p);put({id:e.id,bid:uid(),at,type:'txn',shop:cur,date,dir:'P',party,wn,wp,item:'ಹಳೆಯ '+e.m,mt:e.m,qty:r2(nv(e.p+'w')*(1-nv(e.p+'d')/100)),unit:'g',price:nv(e.p+'r'),amt:v,gross:v,paid:v,mode:'Exchange'})});
+ ex.forEach(e=>{const v=ogOf(e.p);put({id:e.id,bid:uid(),at,type:'txn',shop:cur,date,dir:'P',party,wn,wp,item:'ಹಳೆಯ '+e.m,mt:e.m,qty:0,unit:'',price:0,amt:v,gross:v,paid:v,mode:'Exchange'})});
  const o=ORD&&byId(ORD);if(o&&adv&&(wn==o.name||party)){o.st=2;put(o)}ORD='';
  CART=[];toast(t('saved'));r();
  const x0={party,wn,wp,date};if(dir=='S'&&(party||wn||wp)){if(go_=='wa')waBillNow(x0);else if(go_=='sh'){BP=party||'w:'+wk(x0);BD=date;shareDoc('bill')}}};
@@ -52,7 +54,7 @@ const _ai=addItem;addItem=function(){const n=CART.length;_ai();if(CART.length>n)
 const openFolds=()=>document.querySelectorAll('.xfold').forEach(b=>b.openIf());
 const _f=fillE;fillE=function(){_f();const x=byId(EDIT);if(!x)return;addFields();const put_=(i,v)=>{const e=$('#'+i);if(e)e.value=v||''};
  ['gw','sw','wst','huid'].forEach(i=>put_(i,x[i]));const legacy=!x.mkty;
- put_('bmkt',legacy?'r':x.mkty);put_('bmk',legacy||x.mkty=='r'?x.mkv:x.mkin);put_('bgp',x.gstp);put_('bft',legacy||x.bro?x.amt:'');put_('bad',x.adva);
+ put_('bmkt',legacy?'r':x.mkty);put_('bmk',legacy||x.mkty=='r'?x.mkv:x.mkin);put_('bgp',x.gstp);put_('bft',legacy||x.bro?x.amt:'');put_('bad',x.adva);EX.forEach(([p])=>{put_(p+'amt',amtOf(x,p)||'');const e=$('#'+p+'amt');if(e)e.readOnly=true});
  put_('dsv',r2((x.disc||0)-(x.idisc||0)-(x.xd||0))||'');if($('#dst'))$('#dst').value='a';
  if(legacy)calc();put_('pd',String(r2(x.paid-(x.oga||0)-(x.adva||0))));openFolds();sumR()};
 function fld(box,id,text,type='number',opts){const i=opts?el('select',{id},...opts.map(([v,n])=>el('option',{value:v,textContent:n}))):el('input',{id,type,step:'any',min:0}),l=el('label',{},text,i);box.append(l);i.oninput=i.onchange=()=>{if((id=='gw'||id=='sw')&&nv('gw')){$('#q').value=Math.max(0,+(nv('gw')-nv('sw')).toFixed(3))||'';calc()}else if(id=='wst')calc();else sumR()};return l}
@@ -75,8 +77,9 @@ function addFields(){const d=$('#dir')&&$('#dir').closest('.g');if(!d||document.
  fld(grid,'bmkt',L3('ಮೇಕಿಂಗ್ ವಿಧ','Making type','मेकिंग प्रकार'),'',[['p','%'],['g','₹ / g'],['r',L3('₹ ಒಟ್ಟು','₹ total','₹ कुल')]]);
  fld(grid,'bgp',L3('GST % (ಮೇಕಿಂಗ್ ಸೇರಿ, ಐಚ್ಛಿಕ)','GST % (on making too, optional)','GST % (मेकिंग सहित)'));
  fld(grid,'bft',L3('ಅಂತಿಮ ಮೊತ್ತ (ಐಚ್ಛಿಕ)','Final total (optional)','अंतिम राशि (वैकल्पिक)'));
- if(g('dir')=='S'){fold(xb,L3('ಹಳೆಯ ಚಿನ್ನ / ಬೆಳ್ಳಿ ವಿನಿಮಯ','Old gold / silver exchange','पुराना सोना / चांदी'),
-  EX.flatMap(([p,m])=>{const n=m=='ಚಿನ್ನ'?L3('ಹಳೆಯ ಚಿನ್ನ','Old gold','पुराना सोना'):L3('ಹಳೆಯ ಬೆಳ್ಳಿ','Old silver','पुरानी चांदी');return[fld(grid,p+'w',n+' · '+L3('ತೂಕ (g)','weight (g)','वज़न')),fld(grid,p+'d',n+' · '+L3('ಕಡಿತ %','deduction %','कटौती %')),fld(grid,p+'r',n+' · '+L3('ದರ ₹/g','rate ₹/g','भाव ₹/g'))]}));
+ if(g('dir')=='S'){
+  fld(grid,'ogamt',L3('ಹಳೆಯ ಚಿನ್ನದ ಬೆಲೆ ₹ (ಕಳೆಯುತ್ತದೆ)','Old gold value ₹ (minus)','पुराने सोने का दाम ₹ (घटेगा)'));
+  fld(grid,'osamt',L3('ಹಳೆಯ ಬೆಳ್ಳಿ ಬೆಲೆ ₹ (ಕಳೆಯುತ್ತದೆ)','Old silver value ₹ (minus)','पुरानी चांदी का दाम ₹ (घटेगा)'));
   fold(xb,L3('ಮುಂಗಡ ಹೊಂದಿಸಿ','Adjust advance','अग्रिम घटाएँ'),[fld(grid,'bad',L3('ಮುಂಗಡ ₹','Advance ₹','अग्रिम ₹'))])}}
 new MutationObserver(addFields).observe(document.body,{childList:true,subtree:true});
 
@@ -85,7 +88,7 @@ function billData(){const T=billT(),s=k=>r2(T.reduce((a,x)=>a+(+x[k]||0),0)),gst
  const rows=T.map(x=>({x,name:[x.item,x.mt,x.pu,x.wst&&L3('ವೇಸ್ಟೇಜ್ ','Wastage ','वेस्टेज ')+x.wst+'%',x.huid&&'HUID '+x.huid].filter(Boolean).join(' · '),wt:(x.gw?'G '+x.gw+' / S '+(x.sw||0)+' / N ':'')+qd(x),rate:rd(x),mk:+x.mkv||0,st:+x.stv||0,val:r2((x.base||r2(x.amt+(+x.disc||0)))-(+x.mkv||0))}));
  const F=[[L3('ಮೌಲ್ಯ','Value','मूल्य'),r2(rows.reduce((a,y)=>a+y.val,0))]];if(s('mkv'))F.push([L3('ಮೇಕಿಂಗ್ ಚಾರ್ಜ್','Making charge','मेकिंग चार्ज'),s('mkv')]);
  if(s('disc'))F.push([L3('ರಿಯಾಯಿತಿ','Discount','छूट'),-s('disc')]);if(gst)F.push(['CGST',r2(gst/2)],['SGST',r2(gst-r2(gst/2))]);if(ro)F.push(['Round-off',ro]);F.push([t('total'),amt]);
- T.filter(x=>x.ogv).map(oldOf).forEach(x=>EX.forEach(([p,m])=>{const w=x[p+'w'],d=x[p+'d']||0,rt=x[p+'r'];if(w)F.push([OGM(m)+` (${w}g × ₹${rt}${d?' − '+d+'%':''})`,-r2(w*(1-d/100)*rt)])}));
+ T.filter(x=>x.ogv).forEach(x=>EX.forEach(([p,m])=>{const v=amtOf(x,p);if(v)F.push([OGM(m),-v])}));
  if(adv)F.push([L3('ಮುಂಗಡ','Advance','अग्रिम'),-adv]);F.push([t('paid'),r2(paid-oga-adv)],[t('balance'),r2(amt-paid)]);if(og>oga)F.push([L3('ಗ್ರಾಹಕರಿಗೆ ವಾಪಸ್','Refund to customer','ग्राहक को वापसी'),r2(og-oga)]);
  const no=[...new Set(T.map(x=>x.bno).filter(Boolean))].join(', ');return{rows,F,no,gstin:biz().gst}}
 const money=v=>(v<0?'− ':'')+fmt(Math.abs(v));
