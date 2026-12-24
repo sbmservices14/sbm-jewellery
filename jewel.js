@@ -28,8 +28,8 @@ function staffCard(){return (isRO()?'':!premium()?`<div class=card><h4>👥 ${T3
  <div class=g><label>${T3('ಹೆಸರು','Name','नाम')}<input id=sn></label><label>PIN<input id=sp type=password inputmode=numeric maxlength=8></label></div><button onclick="addStaff()">➕ ${T3('ಸ್ಟಾಫ್ ಸೇರಿಸಿ','Add staff','स्टाफ़ जोड़ें')}</button>
  ${staffList().map(s=>`<div class=li><span>${esc(s.name)}</span><button class="s" onclick="resetPin('${s.id}')">🔑 ${T3('PIN ಬದಲಿಸಿ','Change PIN','PIN बदलें')}</button><button class="s r" onclick="delStaff('${s.id}')">✕</button></div>`).join('')}</div>`)};
 // bring staff entries into the owner's app while online
-const pullStaff=()=>{if(premium()&&navigator.onLine&&DB&&staffList().length)sbmCloudPull()};
-setInterval(pullStaff,300000);addEventListener('online',pullStaff);
+const pullStaff=async()=>{if(!(premium()&&navigator.onLine&&DB&&staffList().length))return;const n=D.length;await sbmCloudPull();if(D.length>n){toast(T3('ಸ್ಟಾಫ್ ಹೊಸ ಎಂಟ್ರಿ ಬಂದಿದೆ','New staff entries received','स्टाफ़ की नई एंट्री आई'));if(['dash','today','rep','stock'].includes(tab)&&!document.querySelector('.mod'))r()}};
+setInterval(pullStaff,120000);addEventListener('online',pullStaff);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pullStaff()});
 
 // item and metal lists (3 languages + the shop's own additions)
 // Every item/metal (built-in or added) can be renamed or deleted; changes are saved as 'jitem' records

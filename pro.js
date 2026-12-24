@@ -43,7 +43,7 @@ saveE=function(go_){if(isRO())return toast(t('roNo'));const wp=g('pt')?'':sv('wp
  const bno=O.bno||(dir=='S'?1+Math.max(0,...L('txn').filter(x=>x.shop==cur).map(x=>+x.bno||0)):0),bid=old?O.bid||O.id:uid(),at=old?O.at:Date.now(),exids=old?[O.exid,O.exid2]:ex.map(e=>e.id);
  if(old){old.del=2;put(old)}EDIT='';let rem=pd,ro_=oga,ra=adv;
  items.forEach((x,i)=>{const s=T.rows[i],p=i==items.length-1?rem:Math.min(s.amt,rem),a=r2(Math.min(p,ro_)),b=r2(Math.min(p-a,ra));rem=r2(rem-p);ro_=r2(ro_-a);ra=r2(ra-b);
-  put({...x,...s,id:uid(),bid,at,bno,type:'txn',shop:cur,date,dir,party,wn,wp,mode:md,paid:p,oga:a,adva:b,ogv:i?0:ogv,ogm:'',...Object.fromEntries(OLD.map(k=>[k,i?0:og[k]])),exid:i?'':exids[0]||'',exid2:i?'':exids[1]||''})});
+  put({...x,...s,...(O.by?{by:O.by,staffId:O.staffId,sbid:O.sbid}:{}),id:uid(),bid,at,bno,type:'txn',shop:cur,date,dir,party,wn,wp,mode:md,paid:p,oga:a,adva:b,ogv:i?0:ogv,ogm:'',...Object.fromEntries(OLD.map(k=>[k,i?0:og[k]])),exid:i?'':exids[0]||'',exid2:i?'':exids[1]||''})});
  ex.forEach(e=>{const v=ogOf(e.p);put({id:e.id,bid:uid(),at,type:'txn',shop:cur,date,dir:'P',party,wn,wp,item:'ಹಳೆಯ '+e.m,mt:e.m,qty:0,unit:'',price:0,amt:v,gross:v,paid:v,mode:'Exchange'})});
  const o=ORD&&byId(ORD);if(o&&adv&&(wn==o.name||party)){o.st=2;put(o)}ORD='';
  CART=[];toast(t('saved'));r();

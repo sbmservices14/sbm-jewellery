@@ -49,7 +49,7 @@ function route_(a,p,body){
   if(a==='adminPayments')return adminPayments_(p);
   if(a==='adminApprovePayment')return adminApprovePayment_(p);
   if(a==='adminRejectPayment')return adminRejectPayment_(p);
-  if(a==='staffLogin'||a==='staffSync')return staff_(a,p);
+  if(a==='staffLogin'||a==='staffSync'||a==='staffBill'||a==='staffBills')return staff_(a,p);
   if(a==='notices')return notices_(p);
   if(a==='adminNoticeAdd')return adminNoticeAdd_(p);
   if(a==='adminNoticeList')return adminNoticeList_(p);
@@ -367,9 +367,22 @@ function staff_(a,p){
     if(x.edition!=='PREMIUM')throw new Error('ಸ್ಟಾಫ್ ಲಾಗಿನ್ Premium ನಲ್ಲಿ ಮಾತ್ರ');
     const file=shopFile_(x.shopId,x.shopName,false);if(!file)throw new Error('ಮಾಲೀಕರು ಮೊದಲು ಆನ್‌ಲೈನ್ ಸಿಂಕ್ ಮಾಡಬೇಕು');
     const j=JSON.parse(file.getBlob().getDataAsString()),D=j.data||[];
-    if(!D.some(s=>s.type==='staff'&&!s.del&&String(s.name).toLowerCase()===name&&s.h===p.h)){c.put(fk,String(Number(c.get(fk)||0)+1),900);throw new Error('ಹೆಸರು ಅಥವಾ PIN ತಪ್ಪು. ಹೊಸದಾಗಿ ಸೇರಿಸಿದ್ದರೆ ಮಾಲೀಕರ ಆ್ಯಪ್ ಆನ್‌ಲೈನ್ sync ಆಗಿರಬೇಕು')}
+    const me=D.find(s=>s.type==='staff'&&!s.del&&String(s.name).toLowerCase()===name&&s.h===p.h);
+    if(!me){c.put(fk,String(Number(c.get(fk)||0)+1),900);throw new Error('ಹೆಸರು ಅಥವಾ PIN ತಪ್ಪು. ಹೊಸದಾಗಿ ಸೇರಿಸಿದ್ದರೆ ಮಾಲೀಕರ ಆ್ಯಪ್ ಆನ್‌ಲೈನ್ sync ಆಗಿರಬೇಕು')}
     c.remove(fk);
-    if(a==='staffLogin')return {ok:true,shopName:x.shopName,shops:D.filter(s=>s.type==='shop'&&!s.del).map(s=>({id:s.id,name:s.name})),items:D.filter(s=>s.type==='jitem'&&!s.del).map(s=>({k:s.k,name:s.name}))};
+    const shops=D.filter(s=>s.type==='shop'&&!s.del).map(s=>({id:s.id,name:s.name})),items=D.filter(s=>s.type==='jitem').map(s=>({k:s.k,name:s.name,base:s.base||'',del:s.del?1:0}));
+    if(a==='staffLogin')return {ok:true,shopName:x.shopName,shops:shops,items:items};
+    if(a==='staffBills')return {ok:true,shops:shops,items:items,rows:staffRows_(D,me)};
+    if(a==='staffBill'){
+      const done=[],bad={};let added=false;
+      (Array.isArray(p.bills)?p.bills.slice(0,10):[]).forEach(b=>{
+        const id=String(b&&b.id||'');if(!/^s_[\w-]{6,60}$/.test(id))return;
+        if(D.some(d=>d.sbid===id)){done.push(id);return} // already received: never changed again by staff
+        try{staffBill_(D,me,id,b.rows,shops).forEach(o=>D.push(o));done.push(id);added=true}catch(err){bad[id]=String(err.message||err)}
+      });
+      if(added){j.data=D;j.updated=new Date().toISOString();file.setContent(JSON.stringify(j))}
+      return {ok:true,done:done,bad:bad};
+    }
     const have={};D.forEach(d=>have[d.id]=1);const saved=[];
     (Array.isArray(p.data)?p.data.slice(0,200):[]).forEach(e=>{
       if(!e||!/^s_[\w-]+$/.test(e.id))return;
@@ -382,6 +395,35 @@ function staff_(a,p){
     j.data=D;j.updated=new Date().toISOString();file.setContent(JSON.stringify(j));
     return {ok:true,saved:saved};
   }finally{lk.releaseLock()}
+}
+
+const STAFF_TEXT=['shop','date','wn','wp','item','brand','unit','mode','mt','pu','huid','stn','mkty','mkt','ogm','exid','exid2','bid'];
+const STAFF_NUM=['qty','price','amt','gross','paid','idisc','xd','wst','gw','sw','metal','wv','stv','mkv','gstv','gstp','base','auto','mk','stw','str','disc','mkin','oga','adva','ogv','ogamt','osamt','at'];
+const STAFF_SIGNED=['ro','iro','bro']; // round-off may be negative
+// One submitted bill: checked as a whole, so it is saved completely or not at all.
+function staffBill_(D,me,id,rows,shops){
+  if(!Array.isArray(rows)||!rows.length||rows.length>60)throw new Error('rows');
+  const today=Utilities.formatDate(new Date(),CFG.TZ,'yyyy-MM-dd'),seen={},now=Date.now();
+  const bno=1+D.reduce((m,d)=>d.type==='txn'?Math.max(m,Number(d.bno)||0):m,0);
+  let amt=0,paid=0,sales=0;
+  const out=rows.map(e=>{
+    const rid=String(e&&e.id||'');if(rid.indexOf(id+'_')!==0||!/^[\w-]+$/.test(rid)||seen[rid])throw new Error('id');seen[rid]=1;
+    const dir=e.dir==='P'&&e.mode==='Exchange'?'P':'S',o={id:rid,type:'txn',dir:dir,party:'',by:me.name,staffId:me.id,sbid:id,u:now};
+    STAFF_TEXT.forEach(k=>o[k]=String(e[k]==null?'':e[k]).replace(/[<>"`]/g,'').slice(0,100));
+    STAFF_NUM.concat(STAFF_SIGNED).forEach(k=>{if(e[k]===undefined)return;const n=Number(e[k]);if(!isFinite(n)||Math.abs(n)>1e13||(n<0&&STAFF_SIGNED.indexOf(k)<0))throw new Error(k);o[k]=n});
+    if(!shops.some(s=>s.id===o.shop))throw new Error('shop');
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(o.date)||o.date>today)throw new Error('date');
+    if(dir==='S'){if(['Cash','QR','Bank'].indexOf(o.mode)<0||!o.item||!(o.amt>=0))throw new Error('item');amt+=o.amt;paid+=o.paid||0;sales++;o.bno=bno}
+    return o;
+  });
+  if(!sales||paid<amt-0.05||paid>amt+0.05)throw new Error('payment');
+  return out;
+}
+// A staff member sees only the sales they made themselves (as the owner has them now).
+function staffRows_(D,me){
+  const mine=d=>d.staffId?d.staffId===me.id:String(d.by||'').toLowerCase()===String(me.name).toLowerCase();
+  const keep=['id','sbid','bno','at','type','dir'].concat(STAFF_TEXT,STAFF_NUM);
+  return D.filter(d=>d.type==='txn'&&d.dir==='S'&&!d.del&&mine(d)).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,300).map(d=>{const o={};keep.forEach(k=>{if(d[k]!==undefined)o[k]=d[k]});return o});
 }
 
 // Column Q: PREMIUM / CLASSIC. Blank = Premium during trial, otherwise Classic.

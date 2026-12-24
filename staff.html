@@ -1,65 +1,177 @@
-<!doctype html><html lang="kn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SBM Jewellery — ಸ್ಟಾಫ್</title><link rel="manifest" href="manifest.json">
-<style>body{font:16px system-ui;margin:0 auto;max-width:460px;padding:14px;background:#f8f4ec;color:#2a1a1d}h2{color:#0b3d2e}label{display:block;margin:8px 0}input,select,button{width:100%;box-sizing:border-box;padding:11px;font-size:16px;border:1px solid #ccb;border-radius:8px}button{background:#0b3d2e;color:#fff;margin-top:10px}[hidden]{display:none}</style></head><body>
-<select id="lang"><option value="kn">ಕನ್ನಡ</option><option value="en">English</option><option value="hi">हिंदी</option></select>
+<!doctype html><html lang="kn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SBM Jewellery — Staff</title><link rel="manifest" href="manifest.json">
+<style>body{font:16px system-ui;margin:0 auto;max-width:480px;padding:12px;background:#f8f4ec;color:#2a1a1d}h2{color:#0b3d2e;font-size:20px;margin:12px 0 6px}h3{margin:0 0 6px;font-size:16px;color:#0b3d2e}label{display:block;margin:6px 0;font-size:14px}input,select,button{width:100%;box-sizing:border-box;padding:11px;font-size:16px;border:1px solid #ccb;border-radius:8px;margin-top:3px}button{background:#0b3d2e;color:#fff;margin-top:8px;cursor:pointer}button.o{background:#fff;color:#0b3d2e;border:2px solid #0b3d2e}button.r{background:#b02a37}button.on{background:#0b3d2e;color:#fff}button:disabled{opacity:.5}[hidden]{display:none!important}
+.row{display:flex;gap:6px}.row>*{flex:1;min-width:0}.g{display:grid;grid-template-columns:1fr 1fr;gap:0 8px}.g>.w{grid-column:1/-1}.c{background:#fff;border:1px solid #e3dccb;border-radius:12px;padding:12px;margin:10px 0}.li{display:flex;justify-content:space-between;gap:8px;padding:3px 0}.mu{color:#6b625c;font-size:13px}.err{color:#b02a37;font-size:13px}#sum .big{font-size:22px;font-weight:700}
+@media print{body{display:none}}</style></head><body>
+<div class="row" id="langs"><button type="button" class="o" data-l="kn">ಕನ್ನಡ</button><button type="button" class="o" data-l="en">English</button><button type="button" class="o" data-l="hi">हिंदी</button></div>
 <h2 data-t="title"></h2>
-<div id="login"><label><span data-t="sid"></span><input id="sid"></label><label><span data-t="name"></span><input id="nm"></label><label><span data-t="pin"></span><input id="pin" type="password" inputmode="numeric"></label><button id="in" data-t="login"></button></div>
-<div id="app" hidden><p id="who"></p>
-<label><span data-t="shop"></span><select id="shop"></select></label><label><span data-t="cust"></span><input id="wn"></label><label><span data-t="mob"></span><input id="wp" type="tel"></label>
-<label><span data-t="item"></span><input id="item" list="il"><datalist id="il"></datalist></label><label><span data-t="metal"></span><select id="mt"></select></label><label><span data-t="purity"></span><input id="pu"></label>
-<label><span data-t="wt"></span><input id="qty" type="number" step="any" min="0"></label><label><span data-t="rate"></span><input id="price" type="number" step="any" min="0"></label>
-<label><span data-t="mk"></span><input id="mk" type="number" step="any" min="0"></label><label><span data-t="mkt"></span><select id="mkt"><option value="p">%</option><option value="r" data-t="total"></option><option value="g" data-t="pergm"></option></select></label>
-<label><span data-t="gst"></span><input id="gstp" type="number" step="any" min="0"></label><label><span data-t="stn"></span><input id="stn"></label><label><span data-t="ct"></span><input id="stw" type="number" step="any" min="0"></label><label><span data-t="ctr"></span><input id="str" type="number" step="any" min="0"></label><h3 id="tot">₹0</h3>
-<label><span data-t="paid"></span><input id="paid" type="number" step="any" min="0"></label><label><span data-t="mode"></span><select id="mode"><option value="Cash" data-t="cash"></option><option value="UPI">UPI</option><option value="Card" data-t="card"></option></select></label>
-<button id="save" data-t="save"></button><p id="st"></p><button id="out" data-t="out"></button></div>
+<div id="login"><label><span data-t="sid"></span><input id="sid" autocapitalize="off"></label><label><span data-t="name"></span><input id="nm"></label><label><span data-t="pin"></span><input id="pin" type="password" inputmode="numeric"></label><button id="in" data-t="login"></button></div>
+<div id="app" hidden>
+<p id="who"></p><p id="st" class="mu"></p>
+<div class="row" id="tabs"><button type="button" class="o" data-tab="new"></button><button type="button" class="o" data-tab="drafts"></button><button type="button" class="o" data-tab="done"></button></div>
+<div id="new">
+ <div class="c g"><label class="w"><span data-t="shop"></span><select id="shop"></select></label><label><span data-t="cust"></span><input id="wn"></label><label><span data-t="mob"></span><input id="wp" type="tel" inputmode="tel" maxlength="14"></label></div>
+ <div class="c g"><h3 class="w" data-t="itemH"></h3>
+  <label><span data-t="metal"></span><select id="mt"></select></label><label><span data-t="purity"></span><input id="pu" list="pul"><datalist id="pul"><option>24K</option><option>22K (916)</option><option>18K</option><option>999</option><option>925</option><option>PT950</option><option>VVS</option><option>VS</option><option>SI</option></datalist></label>
+  <label class="w"><span data-t="item"></span><input id="item" list="il" autocomplete="off"><datalist id="il"></datalist></label>
+  <label><span data-t="gw"></span><input id="gw" type="number" step="any" min="0"></label><label><span data-t="sw"></span><input id="sw" type="number" step="any" min="0"></label>
+  <label><span data-t="wt"></span><input id="q" type="number" step="any" min="0"></label><label><span data-t="rate"></span><input id="pr" type="number" step="any" min="0"></label>
+  <label><span data-t="wst"></span><input id="wst" type="number" step="any" min="0"></label><label><span data-t="huid"></span><input id="huid"></label>
+  <label><span data-t="stn"></span><input id="stn"></label><label><span data-t="ct"></span><input id="stw" type="number" step="any" min="0"></label>
+  <label class="w"><span data-t="ctr"></span><input id="str" type="number" step="any" min="0"></label>
+  <label><span data-t="idisc"></span><input id="idv" type="number" step="any" min="0"></label><label><span data-t="dtype"></span><select id="idt"><option value="a">₹</option><option value="p">%</option></select></label>
+  <label class="w"><span data-t="amt"></span><input id="am" type="number" step="any" min="0"></label>
+  <button type="button" id="add" class="o w" data-t="add"></button></div>
+ <div id="cart"></div>
+ <div class="c g"><h3 class="w" data-t="billH"></h3>
+  <label><span data-t="mk"></span><input id="mk" type="number" step="any" min="0"></label><label><span data-t="mkt"></span><select id="mkt"><option value="p">%</option><option value="g" data-t="pergm"></option><option value="r" data-t="total"></option></select></label>
+  <label><span data-t="disc"></span><input id="dsv" type="number" step="any" min="0"></label><label><span data-t="dtype"></span><select id="dst"><option value="a">₹</option><option value="p">%</option></select></label>
+  <label><span data-t="gst"></span><input id="gp" type="number" step="any" min="0"></label><label><span data-t="bft"></span><input id="bft" type="number" step="any" min="0"></label>
+  <label><span data-t="og"></span><input id="ogamt" type="number" step="any" min="0"></label><label><span data-t="os"></span><input id="osamt" type="number" step="any" min="0"></label>
+  <label><span data-t="adv"></span><input id="adv" type="number" step="any" min="0"></label><label><span data-t="mode"></span><select id="md"><option value="Cash" data-t="cash"></option><option value="QR">QR / UPI</option><option value="Bank" data-t="bank"></option></select></label>
+  <p class="w mu" data-t="fullPay"></p></div>
+ <div class="c" id="sum"></div>
+ <div class="row"><button type="button" id="save" class="o" data-t="save"></button><button type="button" id="submit" data-t="submit"></button></div>
+ <button type="button" id="clear" class="o" data-t="clear"></button>
+</div>
+<div id="drafts" hidden></div><div id="done" hidden></div>
+<button type="button" id="out" class="o" data-t="out"></button></div>
 <script src="config.js"></script><script src="items.js"></script><script>
-const $=i=>document.getElementById(i),get=k=>JSON.parse(localStorage.getItem(k)||'null'),set=(k,v)=>localStorage.setItem(k,JSON.stringify(v)),r2=n=>Math.round(n*100)/100;
+const $=i=>document.getElementById(i),get=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+/*CALC: same sums as the owner's sale screen (pro.js). Keep both in step. */
+const r2=n=>Math.round((+n||0)*100+(n<0?-1e-9:1e-9))/100,num=v=>Math.max(0,+v||0),pct=(v,t,of)=>num(v)>0?(t=='p'?r2(of*num(v)/100):r2(num(v))):0;
+function itemOf(f){const q=num(f.q),pr=num(f.pr),am=num(f.am),metal=r2(q*pr)||(!q?am:0),wv=r2(metal*num(f.wst)/100),stv=r2(num(f.stw)*num(f.str)),base=r2(metal+wv+stv),typed=am||base,d=r2(typed-base);let xd=0,ro=0;if(q){if(d<=-1)xd=-d;else ro=d}
+ const idisc=pct(f.idv,f.idt,base),name=String(f.item||'').trim();if(!name||!(typed>0))return{err:'needItem'};if(idisc+xd>base)return{err:'badDisc'};
+ return{item:name,brand:'',qty:q,unit:q?(f.ct?'ct':'g'):'',price:pr,metal,wv,stv,mkv:0,gstv:0,gstp:0,base,auto:base,gross:typed,amt:typed,idisc,xd,ro,wst:num(f.wst),gw:num(f.gw),sw:num(f.sw),huid:String(f.huid||'').trim().toUpperCase(),mt:f.mt||'',pu:String(f.pu||'').trim(),stn:String(f.stn||'').trim(),stw:num(f.stw),str:num(f.str),mk:0,mkt:'p'}}
+function totals(items,b){const M=num(b.mk),k=b.mkt||'p',gp=num(b.gp),sm=items.reduce((a,x)=>a+(x.metal||0),0);let ml=M;
+ const mk=items.map((x,i)=>{if(k=='p')return r2((x.metal||0)*M/100);if(k=='g')return r2((+x.qty||0)*M);const v=i==items.length-1?r2(ml):r2(sm?M*(x.metal||0)/sm:M/items.length);ml-=v;return v});
+ const pre=items.map((x,i)=>r2(x.base+mk[i]-(x.idisc||0)-(x.xd||0))),sub=r2(pre.reduce((a,v)=>a+v,0)),D=pct(b.dsv,b.dst,sub);
+ const spread=v=>{let left=v;return pre.map((p,i)=>{const s=i==pre.length-1?r2(left):r2(sub?v*p/sub:0);left-=s;return s})};
+ const calcRows=extra=>{const share=spread(D),ex=spread(extra);return items.map((x,i)=>{const tax=r2(pre[i]-share[i]-ex[i]),gstv=r2(tax*gp/100);return{base:r2(x.base+mk[i]),mkv:mk[i],mkin:M,mkty:k,gstp:gp,gstv,disc:r2((x.idisc||0)+(x.xd||0)+share[i]+ex[i]),iro:x.ro||0,bro:0,ro:x.ro||0,amt:r2(tax+gstv+(x.ro||0))}})};
+ const sum_=R=>r2(R.reduce((a,x)=>a+x.amt,0));let rows=calcRows(0);const want=num(b.bft);
+ if(want){let d=r2(want-sum_(rows));if(d<=-1){rows=calcRows(r2(-d/(1+gp/100)));d=r2(want-sum_(rows))}const z=rows[rows.length-1];z.bro=d;z.ro=r2(z.ro+d);z.amt=r2(z.amt+d)}
+ return{sub,D,rows,net:sum_(rows)}}
+function records(b){const items=b.items,T=totals(items,b),og=num(b.ogamt),os=num(b.osamt),ogv=r2(og+os),oga=Math.min(ogv,T.net),adv=num(b.adv);if(adv>r2(T.net-oga)+.009)return{err:'badAdv'};
+ const cash=r2(T.net-oga-adv),ex=[['_og',og,'ಚಿನ್ನ'],['_os',os,'ಬೆಳ್ಳಿ']].filter(e=>e[1]>0),head={at:b.at,type:'txn',shop:b.shop,date:b.date,party:'',wn:String(b.wn||'').trim(),wp:String(b.wp||'').trim()};
+ let rem=r2(cash+oga+adv),ro_=oga,ra=adv;
+ const rows=items.map((x,i)=>{const s=T.rows[i],p=i==items.length-1?rem:Math.min(s.amt,rem),a=r2(Math.min(p,ro_)),bb=r2(Math.min(p-a,ra));rem=r2(rem-p);ro_=r2(ro_-a);ra=r2(ra-bb);
+  return{...x,...s,...head,id:b.id+'_'+i,bid:b.id,dir:'S',mode:b.md,paid:p,oga:a,adva:bb,ogv:i?0:ogv,ogm:'',ogamt:i?0:og,osamt:i?0:os,exid:!i&&ex[0]?b.id+ex[0][0]:'',exid2:!i&&ex[1]?b.id+ex[1][0]:''}});
+ ex.forEach(([k,v,m])=>rows.push({...head,id:b.id+k,bid:b.id+k,dir:'P',item:'ಹಳೆಯ '+m,mt:m,qty:0,unit:'',price:0,amt:v,gross:v,paid:v,mode:'Exchange'}));
+ return{rows,T,cash,oga,adv}}
+/*END CALC*/
 const T={
 title:['💍 SBM Jewellery — ಸ್ಟಾಫ್','💍 SBM Jewellery — Staff','💍 SBM Jewellery — स्टाफ़'],
 sid:['Shop ID','Shop ID','Shop ID'],name:['ಹೆಸರು','Name','नाम'],pin:['PIN','PIN','PIN'],
-login:['ಲಾಗಿನ್ (ಇಂಟರ್ನೆಟ್ ಬೇಕು)','Login (internet needed)','लॉगिन (इंटरनेट चाहिए)'],
-checking:['ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…','Checking…','जाँच हो रही है…'],
+login:['ಲಾಗಿನ್ (ಇಂಟರ್ನೆಟ್ ಬೇಕು)','Login (internet needed)','लॉगिन (इंटरनेट चाहिए)'],checking:['ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…','Checking…','जाँच हो रही है…'],
+tNew:['🛒 ಮಾರಾಟ','🛒 Sell','🛒 बिक्री'],tDrafts:['📝 ಡ್ರಾಫ್ಟ್','📝 Drafts','📝 ड्राफ़्ट'],tDone:['✅ ಸಲ್ಲಿಸಿದ್ದು','✅ Submitted','✅ जमा'],
 shop:['ಅಂಗಡಿ','Shop','दुकान'],cust:['ಗ್ರಾಹಕರ ಹೆಸರು','Customer name','ग्राहक का नाम'],mob:['ಮೊಬೈಲ್','Mobile','मोबाइल'],
-item:['ಆಭರಣ (ಆಯ್ಕೆ ಅಥವಾ ಟೈಪ್)','Item (choose or type)','गहना (चुनें या लिखें)'],metal:['ಲೋಹ / ವಿಧ','Metal / type','धातु / प्रकार'],
-purity:['ಶುದ್ಧತೆ','Purity','शुद्धता'],wt:['ತೂಕ (ಗ್ರಾಂ)','Weight (g)','वज़न (ग्राम)'],rate:['ದರ ₹/ಗ್ರಾಂ','Rate ₹/g','भाव ₹/ग्राम'],
-mk:['ಮೇಕಿಂಗ್','Making charge','मेकिंग'],mkt:['ಮೇಕಿಂಗ್ ವಿಧ','Making type','मेकिंग प्रकार'],total:['₹ ಒಟ್ಟು','₹ total','₹ कुल'],pergm:['₹ / ಗ್ರಾಂ','₹ / g','₹ / ग्राम'],
-gst:['GST % (ಐಚ್ಛಿಕ)','GST % (optional)','GST % (वैकल्पिक)'],stn:['ಕಲ್ಲು ಹೆಸರು','Stone name','रत्न का नाम'],ct:['ಕ್ಯಾರಟ್','Carat','कैरेट'],ctr:['ದರ ₹/ಕ್ಯಾರಟ್','Rate ₹/carat','भाव ₹/कैरेट'],
-paid:['ಪಾವತಿಸಿದ ₹','Paid ₹','भुगतान ₹'],mode:['ಪಾವತಿ ವಿಧ','Payment type','भुगतान प्रकार'],cash:['ನಗದು','Cash','नकद'],card:['ಕಾರ್ಡ್','Card','कार्ड'],
-save:['💾 ಸೇವ್','💾 Save','💾 सेव'],out:['ಲಾಗ್ ಔಟ್','Log out','लॉग आउट'],
-pending:['⏳ ಸಿಂಕ್ ಬಾಕಿ: ','⏳ Waiting to sync: ','⏳ सिंक बाकी: '],synced:['✅ ಎಲ್ಲಾ ಸಿಂಕ್ ಆಗಿದೆ','✅ All synced','✅ सब सिंक हो गया'],
-noNet:['ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ','No internet','इंटरनेट नहीं है'],
-noServer:['ಸರ್ವರ್ ಸಿಗುತ್ತಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ; ಮತ್ತೆ ಬಂದರೆ ಮಾಲೀಕರಿಗೆ ತಿಳಿಸಿ.','Cannot reach the server. Try again later; if it repeats, tell the owner.','सर्वर नहीं मिल रहा। थोड़ी देर बाद कोशिश करें; फिर हो तो मालिक को बताएँ।'],
-fail:['ಲಾಗಿನ್ ಆಗಲಿಲ್ಲ','Login failed','लॉगिन नहीं हुआ'],
-need:['Shop ID, ಹೆಸರು ಮತ್ತು PIN ಹಾಕಿ','Enter Shop ID, name and PIN','Shop ID, नाम और PIN डालें'],
-https:['ಲಿಂಕ್ https:// ನಿಂದ ಶುರುವಾಗಬೇಕು','The link must start with https://','लिंक https:// से शुरू होना चाहिए'],
-other:['ಬೇರೆ ಸ್ಟಾಫ್‌ನ ಎಂಟ್ರಿಗಳು ಸಿಂಕ್ ಬಾಕಿ ಇವೆ',"Another staff member's entries are still waiting to sync",'दूसरे स्टाफ़ की एंट्री सिंक होना बाकी है'],
-again:['ಮತ್ತೆ ಲಾಗಿನ್ ಮಾಡಿ. ಬಾಕಿ ಎಂಟ್ರಿಗಳು ಉಳಿದಿವೆ.','Log in again. Unsent entries are kept.','फिर लॉगिन करें। बाकी एंट्री सुरक्षित हैं।'],
-needItem:['ಆಭರಣ, ತೂಕ ಮತ್ತು ದರ ಹಾಕಿ','Enter item, weight and rate','गहना, वज़न और भाव डालें'],
-eShop:['ಅಂಗಡಿ ಲೈಸೆನ್ಸ್ ಸಕ್ರಿಯವಿಲ್ಲ','The shop licence is not active','दुकान का लाइसेंस सक्रिय नहीं है'],
-ePrem:['ಸ್ಟಾಫ್ ಲಾಗಿನ್ Premium ನಲ್ಲಿ ಮಾತ್ರ','Staff login is for Premium only','स्टाफ़ लॉगिन केवल Premium में है'],
-eSync:['ಮಾಲೀಕರು ಮೊದಲು ಆನ್‌ಲೈನ್ ಸಿಂಕ್ ಮಾಡಬೇಕು','The owner must sync online first','मालिक को पहले ऑनलाइन सिंक करना होगा'],
-ePin:['ಹೆಸರು ಅಥವಾ PIN ತಪ್ಪು. ಹೊಸದಾಗಿ ಸೇರಿಸಿದ್ದರೆ ಮಾಲೀಕರ ಆ್ಯಪ್ ಆನ್‌ಲೈನ್ sync ಆಗಿರಬೇಕು',"Wrong name or PIN. If you were just added, the owner's app must have synced online",'नाम या PIN गलत है। अभी जोड़ा गया है तो मालिक का ऐप ऑनलाइन सिंक होना चाहिए'],
-eLock:['ಹೆಚ್ಚು ತಪ್ಪು ಪ್ರಯತ್ನ. 15 ನಿಮಿಷ ಬಿಟ್ಟು ಪ್ರಯತ್ನಿಸಿ','Too many wrong tries. Try after 15 minutes','बहुत गलत प्रयास। 15 मिनट बाद कोशिश करें']};
-let LG=['kn','en','hi'].indexOf(localStorage.getItem('lang'));if(LG<0)LG=0;
+itemH:['ವಸ್ತು ವಿವರ','Item details','सामान का विवरण'],item:['ಆಭರಣ (ಆಯ್ಕೆ ಅಥವಾ ಟೈಪ್)','Item (choose or type)','गहना (चुनें या लिखें)'],metal:['ಲೋಹ','Metal','धातु'],
+purity:['ಶುದ್ಧತೆ','Purity','शुद्धता'],gw:['Gross ತೂಕ (g)','Gross weight (g)','ग्रॉस वज़न (g)'],sw:['ಕಲ್ಲಿನ ತೂಕ (g)','Stone weight (g)','पत्थर वज़न (g)'],wt:['ನಿವ್ವಳ ತೂಕ (g)','Net weight (g)','शुद्ध वज़न (g)'],rate:['ದರ ₹/ಗ್ರಾಂ','Rate ₹/g','भाव ₹/ग्राम'],
+wst:['ವೇಸ್ಟೇಜ್ %','Wastage %','वेस्टेज %'],huid:['HUID','HUID','HUID'],stn:['ಕಲ್ಲು ಹೆಸರು','Stone name','रत्न का नाम'],ct:['ಕ್ಯಾರಟ್','Carat','कैरेट'],ctr:['ದರ ₹/ಕ್ಯಾರಟ್','Rate ₹/carat','भाव ₹/कैरेट'],
+idisc:['ವಸ್ತು ರಿಯಾಯಿತಿ','Item discount','सामान पर छूट'],dtype:['₹ ಅಥವಾ %','₹ or %','₹ या %'],amt:['ವಸ್ತುವಿನ ಮೊತ್ತ ₹ (ಖಾಲಿ = ತಾನಾಗಿ)','Item amount ₹ (blank = automatic)','सामान की राशि ₹ (खाली = अपने आप)'],
+add:['＋ ಇನ್ನೊಂದು ವಸ್ತು ಸೇರಿಸಿ','＋ Add item','＋ सामान जोड़ें'],
+billH:['ಪೂರ್ತಿ ಬಿಲ್','Whole bill','पूरा बिल'],mk:['ಮೇಕಿಂಗ್ ಚಾರ್ಜ್','Making charge','मेकिंग चार्ज'],mkt:['ಮೇಕಿಂಗ್ ವಿಧ','Making type','मेकिंग प्रकार'],total:['₹ ಒಟ್ಟು','₹ total','₹ कुल'],pergm:['₹ / ಗ್ರಾಂ','₹ / g','₹ / ग्राम'],
+disc:['ಬಿಲ್ ರಿಯಾಯಿತಿ','Bill discount','बिल पर छूट'],gst:['GST % (ಐಚ್ಛಿಕ)','GST % (optional)','GST % (वैकल्पिक)'],bft:['ಅಂತಿಮ ಮೊತ್ತ (ಐಚ್ಛಿಕ)','Final total (optional)','अंतिम राशि (वैकल्पिक)'],
+og:['ಹಳೆಯ ಚಿನ್ನ ₹ (ಕಳೆಯುತ್ತದೆ)','Old gold ₹ (minus)','पुराना सोना ₹ (घटेगा)'],os:['ಹಳೆಯ ಬೆಳ್ಳಿ ₹ (ಕಳೆಯುತ್ತದೆ)','Old silver ₹ (minus)','पुरानी चांदी ₹ (घटेगा)'],adv:['ಮುಂಗಡ ₹','Advance ₹','अग्रिम ₹'],
+mode:['ಪಾವತಿ ವಿಧ','Payment type','भुगतान प्रकार'],cash:['ನಗದು','Cash','नकद'],bank:['ಬ್ಯಾಂಕ್','Bank','बैंक'],
+fullPay:['ಸ್ಟಾಫ್ ಬಿಲ್‌ಗೆ ಪೂರ್ಣ ಪಾವತಿ ಬೇಕು. ಸಾಲ / ಬಾಕಿ ಬಿಲ್ ಮಾಲೀಕರು ಮಾತ್ರ ಹಾಕಬೇಕು.','Staff bills must be fully paid. Only the owner can make credit bills.','स्टाफ़ बिल का पूरा भुगतान ज़रूरी है। उधार बिल सिर्फ़ मालिक बनाएँ।'],
+itemsV:['ವಸ್ತುಗಳ ಮೌಲ್ಯ','Items value','सामान का मूल्य'],discL:['ರಿಯಾಯಿತಿ','Discount','छूट'],billTotal:['ಬಿಲ್ ಒಟ್ಟು','Bill total','बिल कुल'],lineAmt:['ಮೊತ್ತ','Amount','राशि'],gstL:['GST','GST','GST'],toPay:['ಈಗ ಪಡೆಯಬೇಕಾದದ್ದು','To collect now','अभी लेना है'],refund:['ಗ್ರಾಹಕರಿಗೆ ವಾಪಸ್','Refund to customer','ग्राहक को वापसी'],
+save:['💾 ಸೇವ್ (ಡ್ರಾಫ್ಟ್)','💾 Save (draft)','💾 सेव (ड्राफ़्ट)'],submit:['📤 ಸಲ್ಲಿಸಿ','📤 Submit','📤 जमा करें'],clear:['ಹೊಸ ಬಿಲ್ (ಫಾರ್ಮ್ ಖಾಲಿ ಮಾಡಿ)','New bill (clear form)','नया बिल (फ़ॉर्म खाली करें)'],out:['ಲಾಗ್ ಔಟ್','Log out','लॉग आउट'],
+edit:['✏️ ತಿದ್ದಿ','✏️ Edit','✏️ बदलें'],del:['🗑 ಅಳಿಸಿ','🗑 Delete','🗑 हटाएँ'],delQ:['ಈ ಡ್ರಾಫ್ಟ್ ಅಳಿಸಬೇಕೆ?','Delete this draft?','यह ड्राफ़्ट हटाएँ?'],
+subQ:['ಸಲ್ಲಿಸಿದ ಮೇಲೆ ನೀವು ತಿದ್ದಲು ಆಗುವುದಿಲ್ಲ. ಸಲ್ಲಿಸಬೇಕೆ?','After submitting you cannot edit it. Submit?','जमा करने के बाद आप बदल नहीं सकते। जमा करें?'],
+saved:['ಡ್ರಾಫ್ಟ್ ಸೇವ್ ಆಯಿತು. ಇನ್ನೂ ಮಾಲೀಕರಿಗೆ ಹೋಗಿಲ್ಲ.','Draft saved. Not yet sent to the owner.','ड्राफ़्ट सेव हुआ। अभी मालिक को नहीं भेजा।'],
+waiting:['⏳ ಕಳುಹಿಸಲು ಬಾಕಿ (ತಿದ್ದಲು ಆಗದು)','⏳ Waiting to send (locked)','⏳ भेजना बाकी (लॉक)'],noDraft:['ಡ್ರಾಫ್ಟ್ ಇಲ್ಲ','No drafts','कोई ड्राफ़्ट नहीं'],noDone:['ಸಲ್ಲಿಸಿದ ಬಿಲ್ ಇಲ್ಲ','No submitted bills','कोई जमा बिल नहीं'],
+draftNote:['ಡ್ರಾಫ್ಟ್‌ಗಳು ಈ ಫೋನ್‌ನಲ್ಲಿ ಮಾತ್ರ ಇರುತ್ತವೆ. ಬ್ರೌಸರ್ ಡೇಟಾ ಅಳಿಸಿದರೆ ಹೋಗುತ್ತವೆ.','Drafts are kept only on this phone. Clearing browser data removes them.','ड्राफ़्ट सिर्फ़ इस फ़ोन में रहते हैं। ब्राउज़र डेटा मिटाने पर चले जाएँगे।'],
+viewOnly:['ನೋಡಲು ಮಾತ್ರ. ಬದಲಾವಣೆಗೆ ಮಾಲೀಕರಿಗೆ ತಿಳಿಸಿ.','View only. Ask the owner for changes.','सिर्फ़ देखने के लिए। बदलाव के लिए मालिक से कहें।'],
+asOf:['ಕೊನೆಯ ಅಪ್‌ಡೇಟ್: ','Last updated: ','आखिरी अपडेट: '],billNo:['ಬಿಲ್ ನಂ.','Bill no.','बिल नं.'],
+pending:['⏳ ಕಳುಹಿಸಲು ಬಾಕಿ: ','⏳ Waiting to send: ','⏳ भेजना बाकी: '],synced:['✅ ಬಾಕಿ ಇಲ್ಲ','✅ Nothing waiting','✅ कुछ बाकी नहीं'],
+noNet:['ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ','No internet','इंटरनेट नहीं है'],noServer:['ಸರ್ವರ್ ಸಿಗುತ್ತಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ.','Cannot reach the server. Try again later.','सर्वर नहीं मिल रहा। थोड़ी देर बाद कोशिश करें।'],
+oldServer:['ಸರ್ವರ್ ಹಳೆಯದಾಗಿದೆ. ಮಾಲೀಕರಿಗೆ ತಿಳಿಸಿ (Code.gs ಅಪ್‌ಡೇಟ್).','The server is out of date. Tell the owner (update Code.gs).','सर्वर पुराना है। मालिक को बताएँ (Code.gs अपडेट)।'],
+fail:['ಆಗಲಿಲ್ಲ','Failed','नहीं हुआ'],need:['Shop ID, ಹೆಸರು ಮತ್ತು PIN ಹಾಕಿ','Enter Shop ID, name and PIN','Shop ID, नाम और PIN डालें'],https:['ಲಿಂಕ್ https:// ನಿಂದ ಶುರುವಾಗಬೇಕು','The link must start with https://','लिंक https:// से शुरू होना चाहिए'],
+again:['ಮತ್ತೆ ಲಾಗಿನ್ ಮಾಡಿ. ಡ್ರಾಫ್ಟ್‌ಗಳು ಉಳಿದಿವೆ.','Log in again. Your drafts are kept.','फिर लॉगिन करें। ड्राफ़्ट सुरक्षित हैं।'],
+needItem:['ಆಭರಣ, ತೂಕ ಮತ್ತು ದರ ಹಾಕಿ','Enter item, weight and rate','गहना, वज़न और भाव डालें'],badDisc:['ರಿಯಾಯಿತಿ ಮೊತ್ತಕ್ಕಿಂತ ಹೆಚ್ಚು','Discount is more than the amount','छूट राशि से ज़्यादा है'],badAdv:['ಮುಂಗಡ ಬಿಲ್‌ಗಿಂತ ಹೆಚ್ಚು','Advance is more than the bill','अग्रिम बिल से ज़्यादा है'],badMob:['ಮೊಬೈಲ್ 10 ಅಂಕೆ ಹಾಕಿ ಅಥವಾ ಖಾಲಿ ಬಿಡಿ','Enter a 10-digit mobile or leave it blank','10 अंकों का मोबाइल डालें या खाली छोड़ें'],
+eShop:['ಅಂಗಡಿ ಲೈಸೆನ್ಸ್ ಸಕ್ರಿಯವಿಲ್ಲ','The shop licence is not active','दुकान का लाइसेंस सक्रिय नहीं है'],ePrem:['ಸ್ಟಾಫ್ ಲಾಗಿನ್ Premium ನಲ್ಲಿ ಮಾತ್ರ','Staff login is for Premium only','स्टाफ़ लॉगिन केवल Premium में है'],eSync:['ಮಾಲೀಕರು ಮೊದಲು ಆನ್‌ಲೈನ್ ಸಿಂಕ್ ಮಾಡಬೇಕು','The owner must sync online first','मालिक को पहले ऑनलाइन सिंक करना होगा'],
+ePin:['ಹೆಸರು ಅಥವಾ PIN ತಪ್ಪು. ಹೊಸದಾಗಿ ಸೇರಿಸಿದ್ದರೆ ಮಾಲೀಕರ ಆ್ಯಪ್ ಆನ್‌ಲೈನ್ sync ಆಗಿರಬೇಕು',"Wrong name or PIN. If you were just added, the owner's app must have synced online",'नाम या PIN गलत है। अभी जोड़ा गया है तो मालिक का ऐप ऑनलाइन सिंक होना चाहिए'],eLock:['ಹೆಚ್ಚು ತಪ್ಪು ಪ್ರಯತ್ನ. 15 ನಿಮಿಷ ಬಿಟ್ಟು ಪ್ರಯತ್ನಿಸಿ','Too many wrong tries. Try after 15 minutes','बहुत गलत प्रयास। 15 मिनट बाद कोशिश करें'],
+eBill:['ಬಿಲ್ ವಿವರ ಸರಿಯಿಲ್ಲ. ತಿದ್ದಿ ಮತ್ತೆ ಸಲ್ಲಿಸಿ.','The bill has a problem. Edit it and submit again.','बिल में गड़बड़ है। ठीक करके फिर जमा करें।']};
+const LS=['kn','en','hi'];let LG=Math.max(0,LS.indexOf(localStorage.getItem('lang')));
 const t=k=>T[k][LG];
-// server messages arrive in Kannada: show them in the chosen language
-const tr=m=>{const k=[['eShop','ಲೈಸೆನ್ಸ್ ಸಕ್ರಿಯ'],['ePrem','Premium ನಲ್ಲಿ'],['eSync','ಮೊದಲು ಆನ್‌ಲೈನ್'],['ePin','PIN ತಪ್ಪು'],['eLock','ಹೆಚ್ಚು ತಪ್ಪು']].find(x=>String(m).includes(x[1]));return k?t(k[0]):m};
+const tr=m=>{const k=[['eShop','ಲೈಸೆನ್ಸ್ ಸಕ್ರಿಯ'],['ePrem','Premium ನಲ್ಲಿ'],['eSync','ಮೊದಲು ಆನ್‌ಲೈನ್'],['ePin','PIN ತಪ್ಪು'],['eLock','ಹೆಚ್ಚು ತಪ್ಪು'],['oldServer','Unknown action'],['eBill','BAD_BILL']].find(x=>String(m).includes(x[1]));return k?t(k[0]):m};
 self.JL=m=>LG&&JML[m]?JML[m][LG-1]:m;
-function setLang(){document.documentElement.lang=['kn','en','hi'][LG];$('lang').value=['kn','en','hi'][LG];document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.getAttribute('data-t')))}
-let me=get('sbj_staff');const Q=()=>get('sbj_queue')||[];
-const api=async b=>{let x;try{x=await(await fetch(self.SBM_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)})).json()}catch(e){throw Error(t(navigator.onLine?'noServer':'noNet'))}if(!x.ok)throw Error(x.error||x.status||t('fail'));return x};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'₹'+r2(n).toLocaleString('en-IN'),fd=d=>String(d||'').split('-').reverse().join('-');
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const api=async b=>{let x;try{x=await(await fetch(self.SBM_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)})).json()}catch(e){const er=Error(t(navigator.onLine?'noServer':'noNet'));er.net=1;throw er}if(!x.ok)throw Error(x.error||x.status||t('fail'));return x};
 const cleanId=v=>v.replace(/\s+/g,'').toLowerCase();
-function show(){$('login').hidden=!!me;$('app').hidden=!me;if(!me)return;$('who').textContent='💎 '+me.shopName+' · '+me.name;$('il').replaceChildren(...JITEMS.map(a=>new Option(a[LG],a[0])),...(me.items||[]).filter(x=>x.k=='it').map(x=>new Option(x.name)));$('mt').replaceChildren(...[...JMETALS,...(me.items||[]).filter(x=>x.k=='mt').map(x=>x.name)].map(n=>new Option(JL(n),n)));$('shop').replaceChildren(...me.shops.map(s=>new Option(s.name,s.id)));status()}
-function status(m){$('st').textContent=m||(Q().length?t('pending')+Q().length:t('synced'))}
-function calc(){const q=+$('qty').value||0,pr=+$('price').value||0,mk=+$('mk').value||0,t=$('mkt').value,gp=+$('gstp').value||0,m=q*pr,mkv=t=='p'?m*mk/100:t=='g'?q*mk:mk,stw=+$('stw').value||0,str=+$('str').value||0,stv=stw*str,gstv=(m+mkv+stv)*gp/100,a={qty:q,price:pr,mk,mkt:t,mkv:r2(mkv),gstp:gp,gstv:r2(gstv),stw,str,stv:r2(stv),amt:r2(m+mkv+stv+gstv)};$('tot').textContent='₹'+a.amt.toLocaleString('en-IN');return a}
-$('app').oninput=calc;
-let busy=false;
-async function sync(){if(busy||!me||!navigator.onLine||!Q().length)return status();busy=true;try{const x=await api({action:'staffSync',shopId:me.shopId,name:me.name,h:me.h,data:Q()});set('sbj_queue',Q().filter(e=>!x.saved.includes(e.id)));status()}catch(e){if(/PIN|ಹೆಚ್ಚು ತಪ್ಪು/.test(e.message)){me=null;localStorage.removeItem('sbj_staff');show();alert(tr(e.message)+'\n'+t('again'))}else status('⚠ '+tr(e.message))}busy=false}
-$('in').onclick=async()=>{const shopId=cleanId($('sid').value),name=$('nm').value.trim(),b=$('in');if(!shopId||!name||!$('pin').value)return alert(t('need'));b.disabled=true;b.textContent=t('checking');try{if(!crypto.subtle)throw Error(t('https'));const raw=new TextEncoder().encode(shopId+'|'+name.toLowerCase()+'|'+$('pin').value),h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',raw))].map(v=>v.toString(16).padStart(2,'0')).join('');const x=await api({action:'staffLogin',shopId,name,h});if(Q().length&&String(get('sbj_owner')).toLowerCase()!==(shopId+name).toLowerCase())throw Error(t('other'));set('sbj_owner',shopId+name);me={shopId,name,h,shopName:x.shopName,shops:x.shops,items:x.items};set('sbj_staff',me);$('pin').value='';show();sync()}catch(e){alert(tr(e.message))}b.disabled=false;b.textContent=t('login')};
-$('save').onclick=()=>{const c=calc(),item=$('item').value.trim();if(!item||!(c.amt>0))return alert(t('needItem'));const d=new Date(),e={...c,id:'s_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),at:Date.now(),date:new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),unit:JCT.includes($('mt').value)?'ct':'g',item};
-['shop','wn','wp','mt','pu','mode','stn'].forEach(k=>e[k]=$(k).value);e.paid=$('paid').value===''?c.amt:+$('paid').value;set('sbj_queue',[...Q(),e]);['wn','wp','item','qty','mk','paid','stn','stw','str'].forEach(k=>$(k).value='');calc();sync()};
-$('out').onclick=()=>{me=null;localStorage.removeItem('sbj_staff');show()};
-$('sid').value=new URLSearchParams(location.search).get('shop')||String((get('sbj_staff')||{}).shopId||'');
-$('lang').onchange=()=>{LG=['kn','en','hi'].indexOf($('lang').value);localStorage.setItem('lang',$('lang').value);setLang();const keep=['shop','mt'].map(i=>$(i).value);show();if(me)['shop','mt'].forEach((i,n)=>$(i).value=keep[n])};
+let me=get('sbj_staff'),tab='new',busy=false,again=false,shown='';
+/* drafts, the half-typed bill and the submitted list are kept separately for each staff member */
+const key=k=>'sbj_'+k+'_'+me.shopId+'_'+me.name.toLowerCase();
+const drafts=()=>get(key('drafts'))||[],setDrafts=a=>set(key('drafts'),a);
+const HEAD=['shop','wn','wp','mk','mkt','dsv','dst','gp','bft','ogamt','osamt','adv','md'],ITEM=['mt','pu','item','gw','sw','q','pr','wst','huid','stn','stw','str','idv','idt','am'];
+const blank=()=>({id:'s_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,8),items:[],line:{},mkt:'p',dst:'a',md:'Cash'});
+let W=blank();
+const read=()=>{HEAD.forEach(k=>W[k]=$(k).value);W.line={};ITEM.forEach(k=>W.line[k]=$(k).value)};
+const keep=()=>{if(me)set(key('work'),W)};
+const hasLine=()=>['item','q','pr','am'].some(k=>String(W.line[k]||'').trim());
+const lineItem=()=>itemOf({...W.line,ct:(self.JCT||[]).includes(W.line.mt)});
+function whole(){if(!hasLine())return{items:W.items};const x=lineItem();return x.err?{items:W.items,err:x.err}:{items:[...W.items,x]}}
+/* item and metal names, with the owner's own additions, renames and deletions */
+function jlist(k){const own=(me.items||[]).filter(x=>x.k==k),base=(k=='mt'?JMETALS.map(m=>[m,m,JL(m)]):JITEMS.map(a=>[a[1],a[LG],a[LG]])).map(([key_,v,l])=>{const x=own.find(o=>o.base===key_);if(!x)return[v,l];return x.del?null:[x.name,x.name]}).filter(Boolean);
+ const add=own.filter(x=>!x.base&&!x.del).map(x=>[x.name,x.name]);return k=='mt'?[...base,...add]:[...add,...base]}
+function fill(){$('shop').innerHTML=me.shops.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');$('mt').innerHTML=jlist('mt').map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');$('il').innerHTML=jlist('it').map(([v])=>`<option value="${esc(v)}">`).join('');
+ HEAD.forEach(k=>$(k).value=W[k]||'');ITEM.forEach(k=>$(k).value=W.line[k]||'');for(const k of ['shop','mt','mkt','dst','idt','md']){const e=$(k);if(!e.value||e.selectedIndex<0)e.selectedIndex=0}read()}
+function summary(){const w=whole();if(!w.items.length){$('sum').innerHTML=`<div class="li big"><span>${t('billTotal')}</span><b>₹0</b></div>`;return}
+ const R=records({...W,items:w.items}),Tt=R.T||totals(w.items,W),line=(n,v)=>`<div class=li><span>${n}</span><b>${v}</b></div>`,s=k=>r2(Tt.rows.reduce((a,x)=>a+x[k],0)),og=r2(num(W.ogamt)+num(W.osamt));
+ $('sum').innerHTML=line(t('itemsV'),money(w.items.reduce((a,x)=>a+x.base,0)))+(s('mkv')?line(t('mk'),money(s('mkv'))):'')+(s('disc')?line(t('discL'),'− '+money(s('disc'))):'')+(s('gstv')?line('GST',money(s('gstv'))):'')+`<div class="li big"><span>${t('billTotal')}</span><b>${money(Tt.net)}</b></div>`+(og?line(t('og')+' + '+t('os'),'− '+money(og)):'')+(num(W.adv)?line(t('adv'),'− '+money(W.adv)):'')+(R.err?`<div class=err>${t(R.err)}</div>`:line(t('toPay'),money(R.cash))+(og>R.oga?line(t('refund'),money(og-R.oga)):''))+(w.err?`<div class=err>${t(w.err)}</div>`:'')}
+function cart(){$('cart').innerHTML=W.items.length?'<div class=c>'+W.items.map((x,i)=>`<div class=li><span><b>${i+1}. ${esc(x.item)}</b> <span class=mu>${esc(JL(x.mt))} ${esc(x.pu)} · ${x.qty||''}${esc(x.unit)}${x.idisc?' · −'+money(x.idisc):''}</span></span><b>${money(x.amt-x.idisc)}</b></div><div class=row><button type=button class=o data-ei="${i}">${t('edit')}</button><button type=button class=o data-di="${i}">${t('del')}</button></div>`).join('')+'</div>':''}
+function draftCards(){const a=drafts();$('drafts').innerHTML=`<p class=mu>${t('draftNote')}</p>`+(a.length?a.slice().reverse().map(d=>{const w=d.items,tt=totals(w,d);return `<div class=c><div class=li><span><b>${esc(d.wn||d.wp||'—')}</b><br><span class=mu>${fd(d.date)} · ${w.map(x=>esc(x.item)).join(', ')}</span></span><b>${money(tt.net)}</b></div>${d.err?`<div class=err>${esc(tr(d.err))}</div>`:''}${d.st=='wait'?`<div class=mu>${t('waiting')}</div>`:`<div class=row><button type=button class=o data-ed="${d.id}">${t('edit')}</button><button type=button data-sd="${d.id}">${t('submit')}</button><button type=button class=r data-dd="${d.id}">${t('del')}</button></div>`}</div>`}).join(''):`<div class=c>${t('noDraft')}</div>`)}
+/* submitted bills: view only, no print / share */
+function doneCards(){const c=get(key('done'))||{rows:[]},G=new Map();c.rows.forEach(x=>{const k=x.sbid||x.id;if(!G.has(k))G.set(k,[]);G.get(k).push(x)});
+ const list=[...G.values()].sort((a,b)=>String(b[0].date).localeCompare(String(a[0].date))||(b[0].at||0)-(a[0].at||0));
+ $('done').innerHTML=`<p class=mu>${t('viewOnly')}${c.at?'<br>'+t('asOf')+'<span id=asof>'+esc(c.at)+'</span>':''}</p>`+(list.length?list.map(a=>{const h=a[0],s=k=>r2(a.reduce((n,x)=>n+(+x[k]||0),0)),row=(n,v)=>`<div class=li><span>${n}</span><span>${v}</span></div>`;
+  return `<details class=c><summary><b>${h.bno?t('billNo')+' '+h.bno+' · ':''}${esc(h.wn||h.wp||'—')}</b> · ${money(s('amt'))}<br><span class=mu>${fd(h.date)} · ${esc((me.shops.find(z=>z.id==h.shop)||{}).name||'')}</span></summary>${h.wp?row(t('mob'),esc(h.wp)):''}${a.map(x=>`<div style="border-top:1px solid #eee;margin-top:6px"><b>${esc(x.item)}</b> <span class=mu>${esc(x.mt?JL(x.mt):'')} ${esc(x.pu||'')}</span>${[['gw',x.gw],['sw',x.sw],['wt',x.qty],['rate',x.price&&money(x.price)],['wst',x.wst],['huid',x.huid],['stn',x.stn],['ct',x.stw],['ctr',x.str&&money(x.str)],['mk',x.mkv&&money(x.mkv)],['discL',x.disc&&money(x.disc)],['gstL',x.gstv&&money(x.gstv)]].filter(y=>y[1]).map(y=>row(t(y[0]),esc(y[1]))).join('')}${row('<b>'+t('lineAmt')+'</b>','<b>'+money(x.amt)+'</b>')}</div>`).join('')}${s('ogv')?row(t('og')+' + '+t('os'),money(s('ogv'))):''}${s('adva')?row(t('adv'),money(s('adva'))):''}${row(t('mode'),esc(h.mode))}</details>`}).join(''):`<div class=c>${t('noDone')}</div>`)}
+function status(m){if(!me)return;const n=drafts().filter(d=>d.st=='wait').length;$('st').textContent=m||(n?t('pending')+n:t('synced'))}
+function paint(noDone){const n=drafts().length;document.querySelectorAll('#tabs button').forEach(b=>{const k=b.getAttribute('data-tab');b.textContent=t({new:'tNew',drafts:'tDrafts',done:'tDone'}[k])+(k=='drafts'&&n?' ('+n+')':'');b.className=k==tab?'on':'o'});
+ ['new','drafts','done'].forEach(k=>$(k).hidden=k!=tab);cart();summary();draftCards();if(!noDone)doneCards();status()}
+function setLang(){document.documentElement.lang=LS[LG];document.querySelectorAll('#langs button').forEach(b=>b.className=b.getAttribute('data-l')==LS[LG]?'on':'o');document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.getAttribute('data-t')))}
+function show(){$('login').hidden=!!me;$('app').hidden=!me;if(!me)return;me.items=me.items||[];$('who').textContent='💎 '+me.shopName+' · '+me.name;W=get(key('work'))||blank();fill();paint()}
+function logout(){me=null;localStorage.removeItem('sbj_staff');show()}
+const auth=()=>({shopId:me.shopId,name:me.name,h:me.h});
+function onError(e){if(/PIN ತಪ್ಪು|ಹೆಚ್ಚು ತಪ್ಪು/.test(e.message)){logout();alert(tr(e.message)+'\n'+t('again'))}else status('⚠ '+tr(e.message))}
+/* send waiting bills, then refresh the view-only list, the item names and the shops */
+async function sync(){if(busy){again=true;return status()}if(!me||!navigator.onLine)return status();busy=true;const who=me;
+ try{const old=get('sbj_queue')||[];if(old.length&&String(get('sbj_owner')).toLowerCase()===(who.shopId+who.name).toLowerCase()){const x=await api({action:'staffSync',...auth(),data:old});set('sbj_queue',old.filter(e=>!x.saved.includes(e.id)))}
+  const wait=drafts().filter(d=>d.st=='wait');
+  if(wait.length){const x=await api({action:'staffBill',...auth(),bills:wait.slice(0,10).map(d=>({id:d.id,rows:d.rows}))});if(me!==who)return;
+   setDrafts(drafts().filter(d=>!x.done.includes(d.id)).map(d=>x.bad[d.id]?{...d,st:'draft',err:'BAD_BILL '+x.bad[d.id]}:d))}
+  const v=await api({action:'staffBills',...auth()});if(me!==who)return;set(key('done'),{rows:v.rows,at:new Date().toLocaleString('en-IN')});
+  const changed=JSON.stringify([me.items,me.shops])!==JSON.stringify([v.items,v.shops]);me.items=v.items;me.shops=v.shops;set('sbj_staff',me);if(changed){read();keep();fill()}
+  draftCards();const sig=JSON.stringify([v.rows,v.shops,LG]);if(sig!==shown){shown=sig;doneCards()}else if($('asof'))$('asof').textContent=get(key('done')).at;paint(true)}
+ catch(e){if(me===who){if(!e.net&&!/PIN ತಪ್ಪು|ಹೆಚ್ಚು ತಪ್ಪು/.test(e.message))setDrafts(drafts().map(d=>d.st=='wait'?{...d,st:'draft',err:e.message}:d)),paint();onError(e)}}
+ finally{busy=false;if(again){again=false;sync()}}}
+/* build a bill from the form; returns null after telling the staff what is missing */
+function build(){read();const w=whole();if(w.err||!w.items.length){alert(t(w.err||'needItem'));return null}
+ const wp=W.wp.replace(/\D/g,'');if(W.wp.trim()&&(wp.length<10||wp.length>12)){alert(t('badMob'));return null}
+ const d={...W,items:w.items,line:{},wp,date:W.date||today(),at:W.at||Date.now(),st:'draft',err:''},R=records(d);if(R.err){alert(t(R.err));return null}d.rows=R.rows;return d}
+const store=d=>setDrafts([...drafts().filter(x=>x.id!==d.id),d]);
+function reset(){W=blank();W.shop=$('shop').value;keep();fill()}
+function send(d){if(!confirm(t('subQ')))return false;store({...d,st:'wait',err:''});return true}
+$('save').onclick=()=>{const d=build();if(!d)return;store(d);reset();tab='drafts';paint();alert(t('saved'))};
+$('submit').onclick=()=>{const d=build();if(!d||!send(d))return;reset();tab='drafts';paint();sync()};
+$('clear').onclick=()=>{reset();paint()};
+$('add').onclick=()=>{read();const x=lineItem();if(x.err)return alert(t(x.err));W.items.push({...x,f:W.line});const mt=W.line.mt;W.line={mt};keep();fill();paint()};
+$('cart').onclick=ev=>{const e=ev.target.getAttribute('data-ei'),d=ev.target.getAttribute('data-di');if(e===null&&d===null)return;read();
+ if(e!==null){if(hasLine()){const x=lineItem();if(x.err)return alert(t(x.err));W.items.push({...x,f:W.line})}W.line=W.items.splice(+e,1)[0].f}else W.items.splice(+d,1);keep();fill();paint()};
+$('drafts').onclick=ev=>{const a=n=>ev.target.getAttribute(n),id=a('data-ed')||a('data-sd')||a('data-dd'),d=drafts().find(x=>x.id===id);if(!d||d.st=='wait')return;
+ if(a('data-dd')){if(confirm(t('delQ'))){setDrafts(drafts().filter(x=>x.id!==id));if(W.id===id)reset();paint()}return}
+ if(a('data-sd')){if(send(d)){if(W.id===id)reset();paint();sync()}return}
+ read();if(W.id!==id&&(W.items.length||hasLine())){const c=build();if(!c)return;store(c)}W={...d,line:{}};keep();tab='new';fill();paint()};
+$('tabs').onclick=ev=>{const k=ev.target.getAttribute('data-tab');if(!k)return;tab=k;paint();if(k=='done')sync()};
+$('new').oninput=()=>{read();keep();summary()};$('new').onchange=$('new').oninput;
+$('in').onclick=async()=>{const shopId=cleanId($('sid').value),name=$('nm').value.trim(),b=$('in');if(!shopId||!name||!$('pin').value)return alert(t('need'));b.disabled=true;b.textContent=t('checking');try{if(!crypto.subtle)throw Error(t('https'));
+ const raw=new TextEncoder().encode(shopId+'|'+name.toLowerCase()+'|'+$('pin').value),h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',raw))].map(v=>v.toString(16).padStart(2,'0')).join('');const x=await api({action:'staffLogin',shopId,name,h});
+ me={shopId,name,h,shopName:x.shopName,shops:x.shops,items:x.items};set('sbj_staff',me);$('pin').value='';tab='new';show();sync()}catch(e){alert(tr(e.message))}b.disabled=false;b.textContent=t('login')};
+$('out').onclick=()=>{read();keep();logout()};
+$('langs').onclick=ev=>{const l=ev.target.getAttribute('data-l');if(!l)return;if(me){read()}LG=LS.indexOf(l);localStorage.setItem('lang',l);setLang();if(me){fill();paint()}};
+$('sid').value=new URLSearchParams(location.search).get('shop')||String((me||{}).shopId||'');
 addEventListener('online',sync);setInterval(sync,60000);setLang();show();sync();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
