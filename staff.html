@@ -1,31 +1,65 @@
 <!doctype html><html lang="kn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SBM Jewellery — ಸ್ಟಾಫ್</title><link rel="manifest" href="manifest.json">
 <style>body{font:16px system-ui;margin:0 auto;max-width:460px;padding:14px;background:#f8f4ec;color:#2a1a1d}h2{color:#0b3d2e}label{display:block;margin:8px 0}input,select,button{width:100%;box-sizing:border-box;padding:11px;font-size:16px;border:1px solid #ccb;border-radius:8px}button{background:#0b3d2e;color:#fff;margin-top:10px}[hidden]{display:none}</style></head><body>
-<h2>💍 SBM Jewellery — ಸ್ಟಾಫ್</h2>
-<div id="login"><label>Shop ID<input id="sid"></label><label>ಹೆಸರು<input id="nm"></label><label>PIN<input id="pin" type="password" inputmode="numeric"></label><button id="in">ಲಾಗಿನ್ (ಇಂಟರ್ನೆಟ್ ಬೇಕು)</button></div>
+<select id="lang"><option value="kn">ಕನ್ನಡ</option><option value="en">English</option><option value="hi">हिंदी</option></select>
+<h2 data-t="title"></h2>
+<div id="login"><label><span data-t="sid"></span><input id="sid"></label><label><span data-t="name"></span><input id="nm"></label><label><span data-t="pin"></span><input id="pin" type="password" inputmode="numeric"></label><button id="in" data-t="login"></button></div>
 <div id="app" hidden><p id="who"></p>
-<label>ಅಂಗಡಿ<select id="shop"></select></label><label>ಗ್ರಾಹಕರ ಹೆಸರು<input id="wn"></label><label>ಮೊಬೈಲ್<input id="wp" type="tel"></label>
-<label>ಆಭರಣ (ಆಯ್ಕೆ ಅಥವಾ ಟೈಪ್)<input id="item" list="il"><datalist id="il"></datalist></label><label>ಲೋಹ / ವಿಧ<select id="mt"></select></label><label>ಶುದ್ಧತೆ<input id="pu"></label>
-<label>ತೂಕ (ಗ್ರಾಂ)<input id="qty" type="number" step="any" min="0"></label><label>ದರ ₹/ಗ್ರಾಂ<input id="price" type="number" step="any" min="0"></label>
-<label>ಮೇಕಿಂಗ್<input id="mk" type="number" step="any" min="0"></label><label>ಮೇಕಿಂಗ್ ವಿಧ<select id="mkt"><option value="p">%</option><option value="r">₹ ಒಟ್ಟು</option><option value="g">₹ / ಗ್ರಾಂ</option></select></label>
-<label>GST % (ಐಚ್ಛಿಕ)<input id="gstp" type="number" step="any" min="0"></label><label>ಕಲ್ಲು ಹೆಸರು<input id="stn"></label><label>ಕ್ಯಾರಟ್<input id="stw" type="number" step="any" min="0"></label><label>ದರ ₹/ಕ್ಯಾರಟ್<input id="str" type="number" step="any" min="0"></label><h3 id="tot">₹0</h3>
-<label>ಪಾವತಿಸಿದ ₹<input id="paid" type="number" step="any" min="0"></label><label>ಪಾವತಿ ವಿಧ<select id="mode"><option>Cash</option><option>UPI</option><option>Card</option></select></label>
-<button id="save">💾 ಸೇವ್</button><p id="st"></p><button id="out">ಲಾಗ್ ಔಟ್</button></div>
+<label><span data-t="shop"></span><select id="shop"></select></label><label><span data-t="cust"></span><input id="wn"></label><label><span data-t="mob"></span><input id="wp" type="tel"></label>
+<label><span data-t="item"></span><input id="item" list="il"><datalist id="il"></datalist></label><label><span data-t="metal"></span><select id="mt"></select></label><label><span data-t="purity"></span><input id="pu"></label>
+<label><span data-t="wt"></span><input id="qty" type="number" step="any" min="0"></label><label><span data-t="rate"></span><input id="price" type="number" step="any" min="0"></label>
+<label><span data-t="mk"></span><input id="mk" type="number" step="any" min="0"></label><label><span data-t="mkt"></span><select id="mkt"><option value="p">%</option><option value="r" data-t="total"></option><option value="g" data-t="pergm"></option></select></label>
+<label><span data-t="gst"></span><input id="gstp" type="number" step="any" min="0"></label><label><span data-t="stn"></span><input id="stn"></label><label><span data-t="ct"></span><input id="stw" type="number" step="any" min="0"></label><label><span data-t="ctr"></span><input id="str" type="number" step="any" min="0"></label><h3 id="tot">₹0</h3>
+<label><span data-t="paid"></span><input id="paid" type="number" step="any" min="0"></label><label><span data-t="mode"></span><select id="mode"><option value="Cash" data-t="cash"></option><option value="UPI">UPI</option><option value="Card" data-t="card"></option></select></label>
+<button id="save" data-t="save"></button><p id="st"></p><button id="out" data-t="out"></button></div>
 <script src="config.js"></script><script src="items.js"></script><script>
 const $=i=>document.getElementById(i),get=k=>JSON.parse(localStorage.getItem(k)||'null'),set=(k,v)=>localStorage.setItem(k,JSON.stringify(v)),r2=n=>Math.round(n*100)/100;
+const T={
+title:['💍 SBM Jewellery — ಸ್ಟಾಫ್','💍 SBM Jewellery — Staff','💍 SBM Jewellery — स्टाफ़'],
+sid:['Shop ID','Shop ID','Shop ID'],name:['ಹೆಸರು','Name','नाम'],pin:['PIN','PIN','PIN'],
+login:['ಲಾಗಿನ್ (ಇಂಟರ್ನೆಟ್ ಬೇಕು)','Login (internet needed)','लॉगिन (इंटरनेट चाहिए)'],
+checking:['ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…','Checking…','जाँच हो रही है…'],
+shop:['ಅಂಗಡಿ','Shop','दुकान'],cust:['ಗ್ರಾಹಕರ ಹೆಸರು','Customer name','ग्राहक का नाम'],mob:['ಮೊಬೈಲ್','Mobile','मोबाइल'],
+item:['ಆಭರಣ (ಆಯ್ಕೆ ಅಥವಾ ಟೈಪ್)','Item (choose or type)','गहना (चुनें या लिखें)'],metal:['ಲೋಹ / ವಿಧ','Metal / type','धातु / प्रकार'],
+purity:['ಶುದ್ಧತೆ','Purity','शुद्धता'],wt:['ತೂಕ (ಗ್ರಾಂ)','Weight (g)','वज़न (ग्राम)'],rate:['ದರ ₹/ಗ್ರಾಂ','Rate ₹/g','भाव ₹/ग्राम'],
+mk:['ಮೇಕಿಂಗ್','Making charge','मेकिंग'],mkt:['ಮೇಕಿಂಗ್ ವಿಧ','Making type','मेकिंग प्रकार'],total:['₹ ಒಟ್ಟು','₹ total','₹ कुल'],pergm:['₹ / ಗ್ರಾಂ','₹ / g','₹ / ग्राम'],
+gst:['GST % (ಐಚ್ಛಿಕ)','GST % (optional)','GST % (वैकल्पिक)'],stn:['ಕಲ್ಲು ಹೆಸರು','Stone name','रत्न का नाम'],ct:['ಕ್ಯಾರಟ್','Carat','कैरेट'],ctr:['ದರ ₹/ಕ್ಯಾರಟ್','Rate ₹/carat','भाव ₹/कैरेट'],
+paid:['ಪಾವತಿಸಿದ ₹','Paid ₹','भुगतान ₹'],mode:['ಪಾವತಿ ವಿಧ','Payment type','भुगतान प्रकार'],cash:['ನಗದು','Cash','नकद'],card:['ಕಾರ್ಡ್','Card','कार्ड'],
+save:['💾 ಸೇವ್','💾 Save','💾 सेव'],out:['ಲಾಗ್ ಔಟ್','Log out','लॉग आउट'],
+pending:['⏳ ಸಿಂಕ್ ಬಾಕಿ: ','⏳ Waiting to sync: ','⏳ सिंक बाकी: '],synced:['✅ ಎಲ್ಲಾ ಸಿಂಕ್ ಆಗಿದೆ','✅ All synced','✅ सब सिंक हो गया'],
+noNet:['ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ','No internet','इंटरनेट नहीं है'],
+noServer:['ಸರ್ವರ್ ಸಿಗುತ್ತಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ; ಮತ್ತೆ ಬಂದರೆ ಮಾಲೀಕರಿಗೆ ತಿಳಿಸಿ.','Cannot reach the server. Try again later; if it repeats, tell the owner.','सर्वर नहीं मिल रहा। थोड़ी देर बाद कोशिश करें; फिर हो तो मालिक को बताएँ।'],
+fail:['ಲಾಗಿನ್ ಆಗಲಿಲ್ಲ','Login failed','लॉगिन नहीं हुआ'],
+need:['Shop ID, ಹೆಸರು ಮತ್ತು PIN ಹಾಕಿ','Enter Shop ID, name and PIN','Shop ID, नाम और PIN डालें'],
+https:['ಲಿಂಕ್ https:// ನಿಂದ ಶುರುವಾಗಬೇಕು','The link must start with https://','लिंक https:// से शुरू होना चाहिए'],
+other:['ಬೇರೆ ಸ್ಟಾಫ್‌ನ ಎಂಟ್ರಿಗಳು ಸಿಂಕ್ ಬಾಕಿ ಇವೆ',"Another staff member's entries are still waiting to sync",'दूसरे स्टाफ़ की एंट्री सिंक होना बाकी है'],
+again:['ಮತ್ತೆ ಲಾಗಿನ್ ಮಾಡಿ. ಬಾಕಿ ಎಂಟ್ರಿಗಳು ಉಳಿದಿವೆ.','Log in again. Unsent entries are kept.','फिर लॉगिन करें। बाकी एंट्री सुरक्षित हैं।'],
+needItem:['ಆಭರಣ, ತೂಕ ಮತ್ತು ದರ ಹಾಕಿ','Enter item, weight and rate','गहना, वज़न और भाव डालें'],
+eShop:['ಅಂಗಡಿ ಲೈಸೆನ್ಸ್ ಸಕ್ರಿಯವಿಲ್ಲ','The shop licence is not active','दुकान का लाइसेंस सक्रिय नहीं है'],
+ePrem:['ಸ್ಟಾಫ್ ಲಾಗಿನ್ Premium ನಲ್ಲಿ ಮಾತ್ರ','Staff login is for Premium only','स्टाफ़ लॉगिन केवल Premium में है'],
+eSync:['ಮಾಲೀಕರು ಮೊದಲು ಆನ್‌ಲೈನ್ ಸಿಂಕ್ ಮಾಡಬೇಕು','The owner must sync online first','मालिक को पहले ऑनलाइन सिंक करना होगा'],
+ePin:['ಹೆಸರು ಅಥವಾ PIN ತಪ್ಪು. ಹೊಸದಾಗಿ ಸೇರಿಸಿದ್ದರೆ ಮಾಲೀಕರ ಆ್ಯಪ್ ಆನ್‌ಲೈನ್ sync ಆಗಿರಬೇಕು',"Wrong name or PIN. If you were just added, the owner's app must have synced online",'नाम या PIN गलत है। अभी जोड़ा गया है तो मालिक का ऐप ऑनलाइन सिंक होना चाहिए'],
+eLock:['ಹೆಚ್ಚು ತಪ್ಪು ಪ್ರಯತ್ನ. 15 ನಿಮಿಷ ಬಿಟ್ಟು ಪ್ರಯತ್ನಿಸಿ','Too many wrong tries. Try after 15 minutes','बहुत गलत प्रयास। 15 मिनट बाद कोशिश करें']};
+let LG=['kn','en','hi'].indexOf(localStorage.getItem('lang'));if(LG<0)LG=0;
+const t=k=>T[k][LG];
+// server messages arrive in Kannada: show them in the chosen language
+const tr=m=>{const k=[['eShop','ಲೈಸೆನ್ಸ್ ಸಕ್ರಿಯ'],['ePrem','Premium ನಲ್ಲಿ'],['eSync','ಮೊದಲು ಆನ್‌ಲೈನ್'],['ePin','PIN ತಪ್ಪು'],['eLock','ಹೆಚ್ಚು ತಪ್ಪು']].find(x=>String(m).includes(x[1]));return k?t(k[0]):m};
+self.JL=m=>LG&&JML[m]?JML[m][LG-1]:m;
+function setLang(){document.documentElement.lang=['kn','en','hi'][LG];$('lang').value=['kn','en','hi'][LG];document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.getAttribute('data-t')))}
 let me=get('sbj_staff');const Q=()=>get('sbj_queue')||[];
-const api=async b=>{let x;try{x=await(await fetch(self.SBM_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)})).json()}catch(e){throw Error(navigator.onLine?'ಸರ್ವರ್ ಸಿಗುತ್ತಿಲ್ಲ. ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ; ಮತ್ತೆ ಬಂದರೆ ಮಾಲೀಕರಿಗೆ ತಿಳಿಸಿ.':'ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ')}if(!x.ok)throw Error(x.error||x.status||'ಲಾಗಿನ್ ಆಗಲಿಲ್ಲ');return x};
+const api=async b=>{let x;try{x=await(await fetch(self.SBM_API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)})).json()}catch(e){throw Error(t(navigator.onLine?'noServer':'noNet'))}if(!x.ok)throw Error(x.error||x.status||t('fail'));return x};
 const cleanId=v=>v.replace(/\s+/g,'').toLowerCase();
-function show(){$('login').hidden=!!me;$('app').hidden=!me;if(!me)return;$('who').textContent='💎 '+me.shopName+' · '+me.name;$('il').replaceChildren(...JITEMS.map(a=>new Option(a.join(' / '),a[0])),...(me.items||[]).filter(x=>x.k=='it').map(x=>new Option(x.name)));$('mt').replaceChildren(...[...JMETALS,...(me.items||[]).filter(x=>x.k=='mt').map(x=>x.name)].map(n=>new Option(n)));$('shop').replaceChildren(...me.shops.map(s=>new Option(s.name,s.id)));status()}
-function status(m){$('st').textContent=m||(Q().length?'⏳ ಸಿಂಕ್ ಬಾಕಿ: '+Q().length:'✅ ಎಲ್ಲಾ ಸಿಂಕ್ ಆಗಿದೆ')}
+function show(){$('login').hidden=!!me;$('app').hidden=!me;if(!me)return;$('who').textContent='💎 '+me.shopName+' · '+me.name;$('il').replaceChildren(...JITEMS.map(a=>new Option(a[LG],a[0])),...(me.items||[]).filter(x=>x.k=='it').map(x=>new Option(x.name)));$('mt').replaceChildren(...[...JMETALS,...(me.items||[]).filter(x=>x.k=='mt').map(x=>x.name)].map(n=>new Option(JL(n),n)));$('shop').replaceChildren(...me.shops.map(s=>new Option(s.name,s.id)));status()}
+function status(m){$('st').textContent=m||(Q().length?t('pending')+Q().length:t('synced'))}
 function calc(){const q=+$('qty').value||0,pr=+$('price').value||0,mk=+$('mk').value||0,t=$('mkt').value,gp=+$('gstp').value||0,m=q*pr,mkv=t=='p'?m*mk/100:t=='g'?q*mk:mk,stw=+$('stw').value||0,str=+$('str').value||0,stv=stw*str,gstv=(m+mkv+stv)*gp/100,a={qty:q,price:pr,mk,mkt:t,mkv:r2(mkv),gstp:gp,gstv:r2(gstv),stw,str,stv:r2(stv),amt:r2(m+mkv+stv+gstv)};$('tot').textContent='₹'+a.amt.toLocaleString('en-IN');return a}
 $('app').oninput=calc;
 let busy=false;
-async function sync(){if(busy||!me||!navigator.onLine||!Q().length)return status();busy=true;try{const x=await api({action:'staffSync',shopId:me.shopId,name:me.name,h:me.h,data:Q()});set('sbj_queue',Q().filter(e=>!x.saved.includes(e.id)));status()}catch(e){if(/PIN|ಹೆಚ್ಚು ತಪ್ಪು/.test(e.message)){me=null;localStorage.removeItem('sbj_staff');show();alert(e.message+'\nಮತ್ತೆ ಲಾಗಿನ್ ಮಾಡಿ. ಬಾಕಿ ಎಂಟ್ರಿಗಳು ಉಳಿದಿವೆ.')}else status('⚠ '+e.message)}busy=false}
-$('in').onclick=async()=>{const shopId=cleanId($('sid').value),name=$('nm').value.trim(),b=$('in');if(!shopId||!name||!$('pin').value)return alert('Shop ID, ಹೆಸರು ಮತ್ತು PIN ಹಾಕಿ');b.disabled=true;b.textContent='ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…';try{if(!crypto.subtle)throw Error('ಲಿಂಕ್ https:// ನಿಂದ ಶುರುವಾಗಬೇಕು');const raw=new TextEncoder().encode(shopId+'|'+name.toLowerCase()+'|'+$('pin').value),h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',raw))].map(v=>v.toString(16).padStart(2,'0')).join('');const x=await api({action:'staffLogin',shopId,name,h});if(Q().length&&String(get('sbj_owner')).toLowerCase()!==(shopId+name).toLowerCase())throw Error('ಬೇರೆ ಸ್ಟಾಫ್‌ನ ಎಂಟ್ರಿಗಳು ಸಿಂಕ್ ಬಾಕಿ ಇವೆ');set('sbj_owner',shopId+name);me={shopId,name,h,shopName:x.shopName,shops:x.shops,items:x.items};set('sbj_staff',me);$('pin').value='';show();sync()}catch(e){alert(e.message)}b.disabled=false;b.textContent='ಲಾಗಿನ್ (ಇಂಟರ್ನೆಟ್ ಬೇಕು)'};
-$('save').onclick=()=>{const c=calc(),item=$('item').value.trim();if(!item||!(c.amt>0))return alert('ಆಭರಣ, ತೂಕ ಮತ್ತು ದರ ಹಾಕಿ');const d=new Date(),e={...c,id:'s_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),at:Date.now(),date:new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),unit:JCT.includes($('mt').value)?'ct':'g',item};
+async function sync(){if(busy||!me||!navigator.onLine||!Q().length)return status();busy=true;try{const x=await api({action:'staffSync',shopId:me.shopId,name:me.name,h:me.h,data:Q()});set('sbj_queue',Q().filter(e=>!x.saved.includes(e.id)));status()}catch(e){if(/PIN|ಹೆಚ್ಚು ತಪ್ಪು/.test(e.message)){me=null;localStorage.removeItem('sbj_staff');show();alert(tr(e.message)+'\n'+t('again'))}else status('⚠ '+tr(e.message))}busy=false}
+$('in').onclick=async()=>{const shopId=cleanId($('sid').value),name=$('nm').value.trim(),b=$('in');if(!shopId||!name||!$('pin').value)return alert(t('need'));b.disabled=true;b.textContent=t('checking');try{if(!crypto.subtle)throw Error(t('https'));const raw=new TextEncoder().encode(shopId+'|'+name.toLowerCase()+'|'+$('pin').value),h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',raw))].map(v=>v.toString(16).padStart(2,'0')).join('');const x=await api({action:'staffLogin',shopId,name,h});if(Q().length&&String(get('sbj_owner')).toLowerCase()!==(shopId+name).toLowerCase())throw Error(t('other'));set('sbj_owner',shopId+name);me={shopId,name,h,shopName:x.shopName,shops:x.shops,items:x.items};set('sbj_staff',me);$('pin').value='';show();sync()}catch(e){alert(tr(e.message))}b.disabled=false;b.textContent=t('login')};
+$('save').onclick=()=>{const c=calc(),item=$('item').value.trim();if(!item||!(c.amt>0))return alert(t('needItem'));const d=new Date(),e={...c,id:'s_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),at:Date.now(),date:new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),unit:JCT.includes($('mt').value)?'ct':'g',item};
 ['shop','wn','wp','mt','pu','mode','stn'].forEach(k=>e[k]=$(k).value);e.paid=$('paid').value===''?c.amt:+$('paid').value;set('sbj_queue',[...Q(),e]);['wn','wp','item','qty','mk','paid','stn','stw','str'].forEach(k=>$(k).value='');calc();sync()};
 $('out').onclick=()=>{me=null;localStorage.removeItem('sbj_staff');show()};
 $('sid').value=new URLSearchParams(location.search).get('shop')||String((get('sbj_staff')||{}).shopId||'');
-addEventListener('online',sync);setInterval(sync,60000);show();sync();
+$('lang').onchange=()=>{LG=['kn','en','hi'].indexOf($('lang').value);localStorage.setItem('lang',$('lang').value);setLang();const keep=['shop','mt'].map(i=>$(i).value);show();if(me)['shop','mt'].forEach((i,n)=>$(i).value=keep[n])};
+addEventListener('online',sync);setInterval(sync,60000);setLang();show();sync();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 </script></body></html>
