@@ -64,7 +64,7 @@ function rowObj_(r){return {shopId:r[0],shopName:r[1],owner:r[2],phone:r[3],key:
 function rows_(){let s=sheet_(),v=s.getDataRange().getValues();return v.slice(1).map((r,i)=>({row:i+2,data:rowObj_(r)}))}
 function register_(p){let name=String(p.shopName||'').trim(),owner=String(p.owner||'').trim().toLowerCase(),phone=String(p.phone||'').replace(/\D/g,'').slice(-10),address=String(p.address||'').trim().slice(0,200);if(!name||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(owner)||phone.length!==10||address.length<5)throw new Error('Shop name, email, 10-digit mobile and address are mandatory');let lock=LockService.getScriptLock();lock.waitLock(10000);try{let all=rows_();if((owner&&all.some(x=>String(x.data.owner||'').toLowerCase()===owner))||(phone&&all.some(x=>String(x.data.phone||'').replace(/\D/g,'')===phone)))return {ok:false,status:'IDENTITY_EXISTS',message:'ಈ owner/mobile ಈಗಾಗಲೇ ನೋಂದಾಯಿಸಲಾಗಿದೆ. ಹೊಸ Shop ID ಬೇಕಿದ್ದರೆ Admin ಮೂಲಕ ಪ್ರತ್ಯೇಕ ಅಂಗಡಿ ಸೇರಿಸಿ.'};let id=Utilities.getUuid();sheet_().appendRow([id,name,owner,phone,'','LIFETIME','PENDING','','',1,'','', 'Separate shop license; awaiting admin approval',address]);return {ok:true,status:'PENDING',shopId:id,message:'Registration submitted. Admin approval is required.'}}finally{lock.releaseLock()}}
 function normKey_(k){return String(k||'').trim().toUpperCase().replace(/\s+/g,'')}
-function find_(key){key=normKey_(key);if(!key)return undefined;const s=sheet_(),n=s.getLastRow()-1;if(n<1)return undefined;const c=s.getRange(2,5,n,1).createTextFinder(String(key)).matchEntireCell(true).matchCase(true).findNext();if(!c)return undefined;const row=c.getRow();return {row:row,data:rowObj_(s.getRange(row,1,1,16).getValues()[0])}}
+function find_(key){key=normKey_(key);if(!key)return undefined;const s=sheet_(),n=s.getLastRow()-1;if(n<1)return undefined;const c=s.getRange(2,5,n,1).createTextFinder(String(key)).matchEntireCell(true).matchCase(true).findNext();if(!c)return undefined;const row=c.getRow();return {row:row,data:rowObj_(s.getRange(row,1,1,17).getValues()[0])}}
 function verify_(p,lockAlreadyHeld){
   const lk=lockAlreadyHeld?null:LockService.getScriptLock();
   if(lk)lk.waitLock(20000);
@@ -134,13 +134,13 @@ function adminUpdate_(p){
   if(p.expiry!==undefined){const d=String(p.expiry);if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!isFinite(new Date(d+'T12:00:00+05:30').getTime()))throw new Error('Expiry must be YYYY-MM-DD');s.getRange(row,9).setValue(new Date(d+'T12:00:00+05:30'));}
   if(p.limit!==undefined){const lim=Number(p.limit);if(!Number.isInteger(lim)||lim<1||lim>50)throw new Error('Device limit must be between 1 and 50');s.getRange(row,10).setValue(lim);}
   if(p.shopName!==undefined){const v=String(p.shopName).trim().slice(0,100);if(!v)throw new Error('Shop name required');s.getRange(row,2).setValue(v);}
-  const old=rowObj_(s.getRange(row,1,1,16).getValues()[0]),digits=x=>String(x||'').replace(/\D/g,'').slice(-10);
+  const old=rowObj_(s.getRange(row,1,1,17).getValues()[0]),digits=x=>String(x||'').replace(/\D/g,'').slice(-10);
   if(p.owner!==undefined){const v=String(p.owner).trim().toLowerCase();if(!v&&old.owner)throw new Error('Email required');if(v&&v!==String(old.owner||'').toLowerCase()){if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))throw new Error('Invalid email');if(rows_().some(x=>x.row!==row&&String(x.data.owner||'').toLowerCase()===v))throw new Error('Email already used by another shop');}s.getRange(row,3).setValue(v);}
   if(p.phone!==undefined){const v=digits(p.phone);if(!v&&old.phone)throw new Error('Mobile required');if(v&&v!==digits(old.phone)){if(!/^[6-9]\d{9}$/.test(v))throw new Error('Mobile must be 10 digits');if(rows_().some(x=>x.row!==row&&digits(x.data.phone)===v))throw new Error('Mobile already used by another shop');}s.getRange(row,4).setValue(v);}
   if(p.address!==undefined)s.getRange(row,14).setValue(String(p.address).trim().slice(0,200));
   if(p.person!==undefined)s.getRange(row,16).setValue(String(p.person).trim().slice(0,100));
   if(p.gst!==undefined){s.getRange(row,15).setValue(String(p.gst).trim().toUpperCase().slice(0,20));}
-  if(p.plan!==undefined){if(!['TRIAL','PAID','RENEWED'].includes(p.plan))throw new Error('Invalid plan');s.getRange(row,6).setValue(p.plan)}if(p.notes!=null)s.getRange(row,13).setValue(String(p.notes).slice(0,1000));SpreadsheetApp.flush();return {ok:true,saved:rowObj_(s.getRange(row,1,1,16).getValues()[0])};
+  if(p.plan!==undefined){if(!['TRIAL','PAID','RENEWED'].includes(p.plan))throw new Error('Invalid plan');s.getRange(row,6).setValue(p.plan)}if(p.notes!=null)s.getRange(row,13).setValue(String(p.notes).slice(0,1000));SpreadsheetApp.flush();return {ok:true,saved:rowObj_(s.getRange(row,1,1,17).getValues()[0])};
 }
 function adminCreateForSelected(){_ADMIN_OK=true;try{return adminCreateForSelected_impl()}finally{_ADMIN_OK=false}}
 function adminCreateForSelected_impl(){let ui=SpreadsheetApp.getUi(),s=sheet_(),r=s.getActiveRange().getRow();if(r<2){ui.alert('Select a shop row first');return}let plan=ui.prompt('Plan','OFFLINE / DRIVE / PHONE_PC / FIVE_DEVICE',ui.ButtonSet.OK_CANCEL);if(plan.getSelectedButton()!==ui.Button.OK)return;let lim=ui.prompt('Device limit','1 to 50',ui.ButtonSet.OK_CANCEL);if(lim.getSelectedButton()!==ui.Button.OK)return;let days=ui.prompt('Validity in days','30',ui.ButtonSet.OK_CANCEL);if(days.getSelectedButton()!==ui.Button.OK)return;let out=adminCreateKey_({row:r,plan:plan.getResponseText(),limit:lim.getResponseText(),days:days.getResponseText()});ui.alert('License Key: '+out.key+'\nExpiry: '+out.expiry+'\nಈ Key ಅನ್ನು ಅಂಗಡಿಗೆ ಖಾಸಗಿಯಾಗಿ ಕಳುಹಿಸಿ.')}
@@ -259,7 +259,7 @@ function googleLogin_(p){
       if(String(st.autoTrial)==='false'){sheet_().appendRow([id,shopName,g.email,phone,'','TRIAL','PENDING','','',1,'','','Google signup; awaiting admin approval',address,gst,person]);return {ok:false,status:'PENDING',email:g.email}}
       const days=trialDays_(st),lim=Math.min(50,Math.max(1,Number(st.defaultLimit)||1)),key='SBM-'+Utilities.getUuid().replace(/-/g,'').slice(0,16).toUpperCase(),start=new Date(),end=new Date(start.getTime()+days*86400000);
       sheet_().appendRow([id,shopName,g.email,phone,key,'TRIAL','ACTIVE',start,end,lim,'','','Free trial '+days+' days via Google login',address,gst,person]);
-      f={row:sheet_().getLastRow(),data:rowObj_(sheet_().getRange(sheet_().getLastRow(),1,1,16).getValues()[0])};
+      f={row:sheet_().getLastRow(),data:rowObj_(sheet_().getRange(sheet_().getLastRow(),1,1,17).getValues()[0])};
     }
     if(!f.data.key)return {ok:false,status:f.data.status||'PENDING'};
     const out=verify_({key:f.data.key,device:device},true);
@@ -270,7 +270,7 @@ function googleLogin_(p){
 function adminShopData_(p){
   admin_(p);const s=sheet_(),row=Number(p.row);
   if(!Number.isInteger(row)||row<2||row>s.getLastRow())throw new Error('Invalid row');
-  const shop=rowObj_(s.getRange(row,1,1,16).getValues()[0]);
+  const shop=rowObj_(s.getRange(row,1,1,17).getValues()[0]);
   let data=[],updated='';
   const file=shopFile_(shop.shopId,shop.shopName,false);if(file){try{const j=JSON.parse(file.getBlob().getDataAsString());data=j.data||[];updated=j.updated||''}catch(_){}}
   return {ok:true,shop:{shopId:shop.shopId,shopName:shop.shopName,owner:shop.owner,phone:shop.phone,address:shop.address,plan:shop.plan,status:shop.status,expiry:shop.expiry},updated:updated,data:data};

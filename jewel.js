@@ -19,8 +19,10 @@ async function resetPin(id){const x=byId(id);if(!premium())return toast(onlyMsg(
  const p=prompt(x.name+' — ಹೊಸ PIN (6–8 ಅಂಕೆ)');if(p===null)return;if(!/^\d{6,8}$/.test(p))return toast('6–8 ಅಂಕೆಯ PIN ಹಾಕಿ');
  x.h=await staffHash(lic().shopId,x.name,p);x.u=Date.now();put(x);await sbmCloudSave();toast('ಹೊಸ PIN ಸೇವ್ ಆಗಿದೆ');r()}
 function delStaff(id){const x=byId(id);x.del=1;put(x);sbmCloudSave();r()}
-const _dash=V.dash;
-V.dash=V.more=function(){return planCard()+_dash()+(isRO()?'':`<div class=card><h4>👥 ಸ್ಟಾಫ್ ಲಾಗಿನ್</h4><div class=li><span style="word-break:break-all"><small class=mu>Shop ID</small><br><b>${esc(lic().shopId||'')}</b></span><button class=s onclick="copyText(lic().shopId)">📋</button></div>
+const _home=V.dash,_more=V.more;
+V.dash=function(){return _home()+rateCard()+staffCard()};
+V.more=function(){return planCard()+_more()+staffCard()};
+function staffCard(){return (isRO()?'':`<div class=card><h4>👥 ಸ್ಟಾಫ್ ಲಾಗಿನ್</h4><div class=li><span style="word-break:break-all"><small class=mu>Shop ID</small><br><b>${esc(lic().shopId||'')}</b></span><button class=s onclick="copyText(lic().shopId)">📋</button></div>
  <div class=li><span style="word-break:break-all"><small class=mu>${T3('ಸ್ಟಾಫ್ ಲಾಗಿನ್ ಲಿಂಕ್','Staff login link','स्टाफ़ लॉगिन लिंक')}</small><br>${esc(staffUrl())}</span><button class=s onclick="copyText(staffUrl())">📋</button></div>
  <div class=g><label>ಹೆಸರು<input id=sn></label><label>PIN<input id=sp type=password inputmode=numeric maxlength=8></label></div><button onclick="addStaff()">➕ ಸ್ಟಾಫ್ ಸೇರಿಸಿ</button>
  ${staffList().map(s=>`<div class=li><span>${esc(s.name)}</span><button class="s" onclick="resetPin('${s.id}')">🔑 PIN ಬದಲಿಸಿ</button><button class="s r" onclick="delStaff('${s.id}')">✕</button></div>`).join('')}</div>`)};
@@ -133,15 +135,15 @@ async function adminShops(){
  const close=el('button',{textContent:'✕ ಮುಚ್ಚಿ',onclick:()=>w.remove()}),q=el('input',{placeholder:'🔍 ಅಂಗಡಿ / ಮೊಬೈಲ್ / Gmail',style:BX}),box=el('div',{textContent:'…'});close.style.cssText=BX;w.append(close,q,box);
  const load=async()=>{try{const S=(await adminApi('adminList')).shops;
   const list=()=>box.replaceChildren(...S.filter(x=>[x.shopName,x.phone,x.owner,x.shopId].join(' ').toLowerCase().includes(q.value.toLowerCase())).map(x=>el('button',{style:BX,textContent:(x.edition=='PREMIUM'?'👑 ':'📴 ')+x.shopName+' · '+x.phone+' · '+x.plan+' · '+x.status+' · '+x.expiry,onclick:()=>edit(x)})));q.oninput=list;list()}catch(e){box.textContent=e.message}};
- const edit=x=>{const F={};const field=(k,name,type,opts)=>{const i=opts?el('select',{},...opts.map(([v,t])=>new Option(t,v))):el('input',{type:type||'text'});i.style.cssText=BX;
+ const edit=x=>{x.member=x.plan=='TRIAL'?'TRIAL':x.edition;const F={};const field=(k,name,type,opts)=>{const i=opts?el('select',{},...opts.map(([v,t])=>new Option(t,v))):el('input',{type:type||'text'});i.style.cssText=BX;
    if(opts&&x[k]&&!opts.some(o=>o[0]==x[k]))i.append(new Option(x[k],x[k]));i.value=x[k]??'';F[k]=[i,i.value];return el('label',{},name,i)};
   const clear=el('input',{type:'checkbox'});
-  const save=el('button',{style:BX,textContent:'💾 ಸೇವ್',onclick:async()=>{const f={};for(const k in F)if(F[k][0].value!==F[k][1])f[k]=F[k][0].value;if(clear.checked)f.clearDevices=1;
+  const save=el('button',{style:BX,textContent:'💾 ಸೇವ್',onclick:async()=>{const f={};for(const k in F)if(F[k][0].value!==F[k][1])f[k]=F[k][0].value;if(clear.checked)f.clearDevices=1;if(f.member){f.plan=f.member=='TRIAL'?'TRIAL':'PAID';f.edition=f.member=='CLASSIC'?'CLASSIC':'PREMIUM';delete f.member}
     try{save.disabled=true;await adminApi('adminSaveShop',{row:x.row,shopId:x.shopId,f});toast('ಸೇವ್ ಆಯಿತು');q.style.display='';load()}catch(e){alert(e.message);save.disabled=false}}});
   q.style.display='none';
   box.replaceChildren(el('button',{style:BX,textContent:'← ಹಿಂದೆ',onclick:()=>{q.style.display='';load()}}),el('b',{textContent:x.shopId}),
-   field('edition','ಸದಸ್ಯತ್ವ',0,[['CLASSIC','📴 Classic'],['PREMIUM','👑 Premium']]),field('status','ಸ್ಥಿತಿ',0,['ACTIVE','EXPIRED','SUSPENDED','PENDING'].map(v=>[v,v])),
-   field('plan','Plan',0,['TRIAL','OFFLINE','LIFETIME'].map(v=>[v,v])),field('start','ಆರಂಭ','date'),field('expiry','ಮುಕ್ತಾಯ','date'),field('limit','ಸಾಧನ ಮಿತಿ','number'),
+   field('member','ಸದಸ್ಯತ್ವ',0,[['TRIAL','🆓 Trial'],['CLASSIC','📴 Classic'],['PREMIUM','👑 Premium']]),field('status','ಸ್ಥಿತಿ',0,['ACTIVE','EXPIRED','SUSPENDED','PENDING'].map(v=>[v,v])),
+   field('start','ಆರಂಭ','date'),field('expiry','ಮುಕ್ತಾಯ','date'),field('limit','ಸಾಧನ ಮಿತಿ','number'),
    field('shopName','ಅಂಗಡಿ ಹೆಸರು'),field('person','ಮಾಲೀಕರ ಹೆಸರು'),field('owner','ಲಾಗಿನ್ Gmail'),field('phone','ಮೊಬೈಲ್','tel'),field('address','ವಿಳಾಸ'),field('gst','GSTIN'),field('notes','ಟಿಪ್ಪಣಿ'),
    el('label',{},clear,' ನೋಂದಾಯಿತ ಸಾಧನಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ'),save)};
  load()}
@@ -150,34 +152,19 @@ setInterval(()=>{let b=document.getElementById('jadmbtn');const on=!!sessionStor
  if(on&&!b){b=el('button',{id:'jadmbtn',textContent:'👑 ಅಂಗಡಿ ತಿದ್ದು',onclick:adminShops});b.style.cssText='position:fixed;right:12px;bottom:16px;z-index:2147483646;padding:12px 16px;border-radius:24px;background:#0b3d2e;color:#f4d675;border:2px solid #d4af37';document.body.append(b)}
  else if(!on&&b)b.remove()},1500);
 
-/* Premium: today's Indian (IBJA) rate, per gram, before GST and making */
-// [key, metal, purity, source, factor]; admin enters gold /10g, silver /kg, platinum /10g
-const RATES=[['g24','ಚಿನ್ನ','24K','gold',1/10],['g22','ಚಿನ್ನ','22K (916)','gold',916/999/10],['g18','ಚಿನ್ನ','18K','gold',750/999/10],['g14','ಚಿನ್ನ','14K','gold',585/999/10],
- ['s999','ಬೆಳ್ಳಿ','999','silver',1/1000],['s925','ಬೆಳ್ಳಿ','925','silver',925/999/1000],['p999','ಪ್ಲಾಟಿನಂ','PT999','plat',1/10],['p950','ಪ್ಲಾಟಿನಂ','PT950','plat',950/999/10],['p900','ಪ್ಲಾಟಿನಂ','PT900','plat',900/999/10]];
-const rget=()=>{try{return JSON.parse(localStorage.sbjRates)||{}}catch(e){return{}}},rset=o=>localStorage.sbjRates=JSON.stringify({...rget(),...o});
-const ymd=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});
-function rateOf(x){const d=rget(),m=(d.manual||{})[x[0]];if(m>0)return m;const b=(d.base||{})[x[3]];return b?r2(b*x[4]*(1+(d.adj||0)/100)):0}
+/* shop's own rates per gram, typed by the owner. Nothing is fetched online */
+const RATES=[['g24','ಚಿನ್ನ','24K'],['g22','ಚಿನ್ನ','22K (916)'],['g18','ಚಿನ್ನ','18K'],['s999','ಬೆಳ್ಳಿ','999']];
+const rget=()=>{try{return JSON.parse(localStorage.sbjRates)||{}}catch(e){return{}}};
+const rateOf=x=>+(rget().manual||{})[x[0]]||0;
 const rs=n=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2});
-const mName=m=>JL(m).split(' / ')[{kn:0,en:1,hi:2}[sbmL()]??0];
-let rBusy=false;
-async function loadRates(force){if(rBusy||!premium()||!lic().key||!navigator.onLine||(!force&&(rget().base||{}).date===ymd()))return;rBusy=true;
- try{const x=await sbmCall({action:'metalRates',key:lic().key,device:sbmDevice()});if(!x.ok)throw new Error(x.error||x.status);
-  if(x.rates&&(force||x.rates.date!==(rget().base||{}).date)){rset({base:x.rates,manual:{}});toast(T3('ಹೊಸ ದರ ಬಂದಿದೆ','New rate received','नया भाव आ गया'));drawRates();if(document.getElementById('jrates'))r()}
-  else if(force)toast(T3('ಹೊಸ ದರ ಇನ್ನೂ ಬಂದಿಲ್ಲ','No newer rate yet','नया भाव अभी नहीं आया'))}
- catch(e){if(force)toast(e.message)}rBusy=false}
-function editRate(k,v){rset({manual:{...rget().manual,[k]:+v||0}});r()}
-function editAdj(v){rset({adj:+v||0,manual:{}});r()}
-function rateCard(){if(!premium())return `<div class=card id=jrates><b>🔒 ${T3('ಇಂದಿನ ದರ','Today’s rate','आज का भाव')}</b><p class=mu>${onlyMsg()}</p></div>`;
- const b=rget().base,old=b&&b.date!==ymd();
- return `<div class=card id=jrates style="border:2px solid #d4af37"><h4>📈 ${T3('ಇಂದಿನ ದರ / ಗ್ರಾಂ','Today’s rate / gram','आज का भाव / ग्राम')}</h4>
- <small class=mu>${b?T3('ಭಾರತ ಅಂದಾಜು ದರ','India approx. rate','भारत अनुमानित भाव')+' · '+b.date+(old?' ⚠ '+T3('ಹಳೆಯ ದರ','old rate','पुराना भाव'):''):T3('ದರ ಇನ್ನೂ ಬಂದಿಲ್ಲ','No rate yet','भाव अभी नहीं आया')} · GST ${T3('ಪ್ರತ್ಯೇಕ','extra','अलग')}</small>
- ${['ಚಿನ್ನ','ಬೆಳ್ಳಿ','ಪ್ಲಾಟಿನಂ'].map(m=>`<div style="margin-top:8px"><b>${mName(m)}</b></div>`+RATES.filter(x=>x[1]==m).map(x=>`<div class=li><span>${x[2]}</span><input type=number step=any min=0 style="width:120px;text-align:right" value="${rateOf(x)||''}" onchange="editRate('${x[0]}',this.value)"></div>`).join('')).join('')}
- <label style="margin-top:8px">${T3('ನನ್ನ ಅಂಗಡಿ ಹೊಂದಾಣಿಕೆ % (ಒಮ್ಮೆ ಹಾಕಿದರೆ ಸಾಕು)','My shop adjustment % (set once)','मेरी दुकान समायोजन % (एक बार)')}<input type=number step=any value="${rget().adj||0}" onchange="editAdj(this.value)"></label>
- <button type=button onclick="loadRates(true)">🔄 ${T3('ಹೊಸ ದರ','Refresh','ताज़ा करें')}</button></div>`}
-const _dash3=V.dash;V.dash=V.more=function(){return rateCard()+_dash3()};
+function saveRates(){const manual={};RATES.forEach(x=>{manual[x[0]]=+document.getElementById('rt_'+x[0]).value||0});localStorage.sbjRates=JSON.stringify({manual,date:today()});toast(T3('ದರ ಉಳಿಸಲಾಗಿದೆ','Rates saved','भाव सेव हुआ'));r()}
+function clearRates(){if(!confirm(T3('ಎಲ್ಲಾ ದರ ಅಳಿಸಬೇಕೇ?','Clear all rates?','सभी भाव मिटाएँ?')))return;localStorage.removeItem('sbjRates');r()}
+function rateCard(){const d=rget(),name={g24:T3('ಚಿನ್ನ 24K','Gold 24K','सोना 24K'),g22:T3('ಚಿನ್ನ 22K','Gold 22K','सोना 22K'),g18:T3('ಚಿನ್ನ 18K','Gold 18K','सोना 18K'),s999:T3('ಬೆಳ್ಳಿ','Silver','चांदी')};
+ return `<div class=card id=jrates style="padding:10px;border:1px solid #d4af37"><b>${T3('ದರ ₹ / ಗ್ರಾಂ','Rate ₹ / gram','भाव ₹ / ग्राम')}</b> <small class=mu>${d.date?fd(d.date):''}</small>
+ <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0">${RATES.map(x=>`<label style="margin:0;font-size:12px">${name[x[0]]}<input id=rt_${x[0]} type=number step=any min=0 inputmode=decimal value="${rateOf(x)||''}" style="padding:6px;min-height:0;width:100%"></label>`).join('')}</div>
+ <div style="display:flex;gap:8px"><button type=button onclick=saveRates() style="flex:1;padding:8px;min-height:0">💾 ${t('save')}</button><button type=button class=o onclick=clearRates() style="flex:1;padding:8px;min-height:0">${T3('ಅಳಿಸಿ','Clear','मिटाएँ')}</button></div></div>`}
 // rate buttons under the rate box on the buy/sell screen
 function drawRates(){const pr=document.getElementById('pr');if(!pr)return;let box=document.getElementById('jrq');
  if(!box){const d=$('#dir').closest('.g');box=el('div',{id:'jrq'});box.style.cssText='grid-column:1/-1;order:7';d.append(box)}
- box.replaceChildren(...(premium()?RATES.filter(x=>x[1]==$('#mt').value&&rateOf(x)):[]).map(x=>chip(x[2]+' '+rs(rateOf(x)),$('#pu').value==x[2],()=>{$('#pr').value=rateOf(x);$('#pu').value=x[2];calc();drawRates()})))}
+ box.replaceChildren(...(RATES.filter(x=>x[1]==$('#mt').value&&rateOf(x))).map(x=>chip(x[2]+' '+rs(rateOf(x)),$('#pu').value==x[2],()=>{$('#pr').value=rateOf(x);$('#pu').value=x[2];calc();drawRates()})))}
 const _chips=drawChips;drawChips=function(){_chips();drawRates()};
-setTimeout(loadRates,4000);setInterval(loadRates,3600000);addEventListener('online',()=>loadRates());
